@@ -2,7 +2,7 @@
 
 绘面的核心生成器不依赖 React、第三方依赖、网络或服务器框架。可以部署为独立工作台、直接嵌入自家网页、从 React/Vue/Svelte 调用，或在前后端按需自建渲染。
 
-在根目录运行 `npm run dev` 后访问 <http://127.0.0.1:4173/>。如果默认端口被占用，使用 `npm run dev -- --port=4180`。需要局域网或容器外访问时，可在启动前设置 `HOST=0.0.0.0`。工作台打开后只请求本项目文件，自动草稿只保存在当前浏览器。
+在根目录运行 `npm run dev` 或双击 Windows 启动脚本，打开本地工作台。其他端口可用 `npm run dev -- --port=4181`。自动草稿只保存在当前浏览器。 [本地工作台](http://127.0.0.1:4180/) · [Windows 启动脚本](../start-4180.bat)
 
 ## 零依赖 Web Component
 
@@ -21,11 +21,11 @@
 
 ## 最短接入：将头像工坊嵌入已有网页
 
-把项目放在自己的网站上，使用 iframe 引用：
+把项目目录放到网站的 `/huimian/`，使用 iframe 引用工作台入口。
 
 ```html
 <iframe
-  src="/huimian/"
+  src="/huimian/design/index.html"
   title="二次元头像创作工坊"
   loading="lazy"
   style="width:100%;min-height:900px;border:0;border-radius:16px"
@@ -50,7 +50,9 @@ document.querySelector('#avatar').src =
 const selfContainedSvg = renderAvatar(character);
 ```
 
-既有前端代码也可以直接调用 `renderAvatar(config)` 返回完整、自包含、可缩放的 SVG 字符串，再用 Blob、图片、文档或画布 API 展示或保存。透明背景时设置 `config.background.mode = "transparent"`。如果要从画布生成透明 PNG，不要在绘制前填充底色。
+既有前端代码也可以直接调用 `renderAvatar(config)` 返回自包含 SVG，再用 Blob、图片或画布展示或保存。透明背景时设置 `config.background.mode = "transparent"`。
+
+直接把 SVG 标记插到页面 DOM 时，每个实例可以传入不同的 `idPrefix`，例如 `renderAvatar(character, { idPrefix: 'player-a' })`。用图片元素、文件或 Web Component 展示时可省略此前缀。
 
 ## Web Component：与 UI 框架无关
 
@@ -85,16 +87,14 @@ const selfContainedSvg = renderAvatar(character);
 
 ## 配置和发布
 
-- 完整参数、选项 ID、五官兼容范围及 11 套预设在 `src/catalog.js`。
+- 完整参数、选项 ID、五官兼容范围和角色预设在 `src/catalog.js`。
 - 单纯头像合成和 Web Component 在 `src/avatar.js` 与 `src/embed.js`。
 - 更新开发者预览卡片或其他文字资料后，可以同时读取 `renderAvatar` 而不是重复手画头像。
 - 预设和固定人物草稿不要自动变成用户数据；团队可实现自己的角色账号、数据库和 CDN。
 - 外部托管项目时按所在网站的实际来源配置 iframe、Content Security Policy、字体和 Blob URL 权限。
 
-当前配置没有头像部件原始图像 URI，防止 HTML、SVG 或用户提供的地址进入头像渲染。存储选项 ID 比存储显示文字稳定；推荐 JSON 中的 `schemaVersion` 和 `assetVersion` 由接入应用用以保存与迁移。
-
-头像取景器和开发者内部接口的主题背景分开：`config.background.color` 是透明关闭时的导出背景；工作台画布自动用该颜色做展示。启用透明背景导出后，画布仍保留可选择的预览背景，因此可同时预览和下载真正透明的 SVG/PNG。
+请保存 `schemaVersion` 和部件 ID。读取旧配置时，`normalize(config)` 按当前种族的选项修正不兼容部件。透明模式下预览显示棋盘格，SVG 和 PNG 保留透明像素。
 
 ## 开发与验证
 
-安装 Node.js 后，在项目根目录运行 `npm run dev`，访问 `http://127.0.0.1:4173/`；运行 `npm test` 检查种族兼容规则、预设、色板与矢量输出。项目不需要额外安装依赖。
+在项目根目录运行 `npm test` 可检查种族兼容规则、预设、色板与矢量输出。项目无需额外安装依赖。

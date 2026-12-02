@@ -8,15 +8,15 @@ export const looks = Object.freeze({
   age: options('youth:青年|adult:成年|elder:老年|none:不适用'),
   face: options('oval:鹅蛋脸|round:圆脸|heart:心形脸|diamond:菱形脸|square:方下颌|long:长脸'),
   ears: options('human:圆耳|point:尖耳|long:长尖耳|fox:狐耳|none:无'),
-  hair: options('side:侧分长发|bob:齐刘海短发|pony:高马尾|waves:波浪长发|bun:古式束发|crop:利落短发|curtain:中分长发|braid:侧辫|spikes:碎刺短发|recede:后梳短发|bald:光头'),
+  hair: options('side:侧分长发|cascade:叠刘海长辫|bob:齐刘海短发|flips:翻卷短发|pony:高马尾|waves:波浪长发|bun:古式束发|crop:利落短发|curtain:中分长发|braid:侧辫|spikes:碎刺短发|recede:后梳短发|bald:光头'),
   brows: options('soft:柔和弯眉|straight:平眉|angle:挑眉|stern:剑眉|thick:浓眉|elder:长眉|none:无'),
-  eyes: options('almond:杏眼|round:圆眼|up:上挑眼|narrow:细长眼|smile:笑眼|sleepy:半睁眼|slit:竖瞳眼|glow:幽光眼|hollow:空眼窝'),
+  eyes: options('almond:杏眼|round:圆眼|up:上挑眼|narrow:细长眼|smile:笑眼|sleepy:半睁眼|slit:竖瞳眼|star:星瞳眼|opal:双色宝石眼|glow:幽光眼|hollow:空眼窝'),
   nose: options('soft:小鼻尖|point:尖鼻|straight:直鼻|hook:鹰钩鼻|round:圆鼻|bone:鼻孔'),
   mouth: options('smile:浅笑|neutral:平唇|grin:露齿笑|pout:抿嘴|sad:撇嘴|fang:尖牙|teeth:骨齿'),
   beard: options('none:无|stubble:短胡茬|moustache:八字胡|goatee:山羊胡|full:络腮胡|sage:长髯'),
-  earrings: options('none:无|leaf:叶形耳坠|hoop:圆环耳饰|stud:宝石耳钉|chain:流苏耳饰'),
-  headwear: options('none:无|moon:月牙发夹|bow:蝴蝶结|witch:宽檐尖帽|wizard:旧尖帽|pin:玉簪|horns:短角|hood:兜帽|circlet:额冠|helmet:骑士护额'),
-  collar: options('forest:林纹高领|sailor:水手领|cloak:斗篷领|armor:板甲护颈|robed:古式交领|linen:浅色交领|knit:针织立领|leather:皮革立领|kimono:和式衣领|tee:圆领'),
+  earrings: options('none:无|leaf:叶形耳坠|hoop:圆环耳饰|stud:宝石耳钉|chain:流苏耳饰|stardrop:星坠长链'),
+  headwear: options('none:无|moon:月牙发夹|bow:蝴蝶结|beret:宝石礼帽|plume:羽纹发饰|witch:宽檐尖帽|wizard:旧尖帽|pin:玉簪|horns:短角|hood:兜帽|circlet:额冠|helmet:骑士护额'),
+  collar: options('forest:林纹高领|starcoat:刺绣礼服|cravat:褶皱礼领|sailor:水手领|cloak:斗篷领|armor:板甲护颈|robed:古式交领|linen:浅色交领|knit:针织立领|leather:皮革立领|kimono:和式衣领|tee:圆领'),
   markings: options('none:无|freckles:雀斑|fox:狐火面纹|scar:眼角疤痕|rune:额间咒印|blush:腮红'),
 });
 
@@ -62,7 +62,8 @@ function preset(id, name, subtitle, choices, colors, background) {
 }
 
 export const presets = Object.freeze([
-  preset('moon-elf', '月林精灵', '精灵 · 青年', {}, {}, '#30244a'),
+  preset('atelier', '星庭见习生', '人类 · 青年', { rig: 'human', ears: 'human', face: 'heart', hair: 'cascade', eyes: 'opal', mouth: 'neutral', headwear: 'beret', collar: 'starcoat', earrings: 'stardrop' }, { skin: '#f8ded6', hair: '#8790d1', iris: '#7461b5', cloth: '#50567e', accent: '#c9b58e' }, '#f1edf6'),
+  preset('moon-elf', '月林精灵', '精灵 · 青年', { hair: 'side', eyes: 'almond', earrings: 'leaf', collar: 'forest' }, { skin: '#f4d5cf', hair: '#7896ad', iris: '#509c98', cloth: '#3b656b', accent: '#dfc58e' }, '#b6c7c8'),
   preset('spring', '春日少女', '人类 · 青年', { rig: 'human', ears: 'human', face: 'round', hair: 'bob', eyes: 'round', headwear: 'bow', collar: 'sailor', markings: 'blush', earrings: 'stud' }, { hair: '#d479a2', iris: '#b395e0', cloth: '#79576e', accent: '#e493a6' }, '#66465f'),
   preset('witch', '星夜魔女', '人类 · 青年', { rig: 'human', ears: 'human', face: 'diamond', hair: 'waves', eyes: 'almond', headwear: 'witch', collar: 'cloak', earrings: 'chain' }, { hair: '#66558f', iris: '#b395e0', cloth: '#454068' }, '#342849'),
   preset('knight', '银庭骑士', '人类 · 成年', { presentation: 'masculine', rig: 'human', age: 'adult', face: 'square', ears: 'human', hair: 'crop', brows: 'stern', eyes: 'narrow', nose: 'straight', mouth: 'neutral', earrings: 'none', headwear: 'helmet', collar: 'armor', markings: 'scar' }, { skin: '#e5ac85', hair: '#564763', iris: '#88aadf', cloth: '#a4a9bd', accent: '#c0c9e6' }, '#34415c'),
@@ -73,27 +74,45 @@ export const presets = Object.freeze([
   preset('haggard', '沼泽老巫婆', '人类 · 老年', { rig: 'human', age: 'elder', face: 'long', ears: 'human', hair: 'braid', brows: 'elder', eyes: 'sleepy', nose: 'hook', mouth: 'sad', headwear: 'wizard', collar: 'cloak', earrings: 'hoop' }, { skin: '#c8a47f', hair: '#a8adc3', iris: '#a6a15f', cloth: '#52625a' }, '#40473d'),
   preset('cultivator', '云山修士', '人类 · 成年', { presentation: 'neutral', rig: 'human', age: 'adult', face: 'long', ears: 'human', hair: 'bun', brows: 'straight', eyes: 'almond', nose: 'point', mouth: 'neutral', earrings: 'none', headwear: 'pin', collar: 'linen' }, { hair: '#393749', iris: '#717ba2', cloth: '#ded9e3', accent: '#8ed0ba' }, '#546478'),
   preset('grandpa', '旅店老爷爷', '人类 · 老年', { presentation: 'masculine', rig: 'human', age: 'elder', face: 'round', ears: 'human', hair: 'recede', brows: 'elder', eyes: 'smile', nose: 'round', mouth: 'grin', beard: 'moustache', earrings: 'none', headwear: 'none', collar: 'knit' }, { skin: '#f6c6a9', hair: '#d2d7ee', iris: '#8f5c52', cloth: '#b6a48e' }, '#664c4c'),
+  preset('frost', '霜羽术士', '人类 · 青年', { rig: 'human', presentation: 'neutral', ears: 'human', face: 'oval', hair: 'flips', brows: 'straight', eyes: 'up', headwear: 'plume', collar: 'cravat', earrings: 'stud' }, { skin: '#f5dad1', hair: '#c5d5ea', iris: '#4f9abb', cloth: '#313f6d', accent: '#bfdeed' }, '#b9c7d9'),
 ]);
 
 export const rigDefaults = Object.freeze({
   human: 'spring', elf: 'moon-elf', skull: 'bone', demon: 'demon', yokai: 'fox',
 });
 
+const humanEyes = ['almond', 'round', 'up', 'narrow', 'smile', 'sleepy', 'slit', 'star', 'opal'];
+const livingOptions = {
+  ears: ['human', 'point', 'long'],
+  age: ['youth', 'adult', 'elder'],
+  eyes: humanEyes,
+  nose: ['soft', 'point', 'straight', 'hook', 'round'],
+  mouth: ['smile', 'neutral', 'grin', 'pout', 'sad', 'fang'],
+};
+
+const rigOptions = {
+  human: livingOptions,
+  elf: livingOptions,
+  demon: { ...livingOptions, eyes: [...humanEyes, 'glow'] },
+  yokai: { ...livingOptions, ears: ['fox', 'point', 'human'] },
+  skull: {
+    presentation: ['neutral'], age: ['none'], face: ['diamond'], ears: ['none'], hair: ['bald'],
+    brows: ['none'], eyes: ['glow', 'hollow'], nose: ['bone'], mouth: ['teeth'],
+    beard: ['none'], earrings: ['none'],
+    headwear: ['none', 'hood', 'witch', 'wizard', 'horns', 'circlet', 'helmet', 'beret'],
+    markings: ['none', 'rune', 'scar'],
+  },
+};
+
+const optionsByRig = Object.fromEntries(Object.entries(rigOptions).map(([rig, filters]) => [
+  rig,
+  Object.fromEntries(Object.entries(filters).map(([part, allowed]) => [
+    part, Object.freeze(Object.fromEntries(allowed.map(id => [id, looks[part][id]]))),
+  ])),
+]));
+
 export function partOptions(part, rig) {
   if (!Object.hasOwn(looks, part)) return {};
-  const filters = {
-    ears: rig === 'skull' ? ['none'] : rig === 'yokai' ? ['fox', 'point', 'human'] : ['human', 'point', 'long'],
-    hair: rig === 'skull' ? ['bald'] : null,
-    age: rig === 'skull' ? ['none'] : ['youth', 'adult', 'elder'],
-    eyes: rig === 'skull' ? ['glow', 'hollow'] : ['almond', 'round', 'up', 'narrow', 'smile', 'sleepy', 'slit'],
-    nose: rig === 'skull' ? ['bone'] : ['soft', 'point', 'straight', 'hook', 'round'],
-    mouth: rig === 'skull' ? ['teeth'] : ['smile', 'neutral', 'grin', 'pout', 'sad', 'fang'],
-    brows: rig === 'skull' ? ['none'] : null,
-    beard: rig === 'skull' ? ['none'] : null,
-    earrings: rig === 'skull' ? ['none'] : null,
-    headwear: rig === 'skull' ? ['none', 'hood', 'witch', 'wizard', 'horns', 'circlet', 'helmet'] : null,
-    markings: rig === 'skull' ? ['none', 'rune', 'scar'] : null,
-  };
-  const allowed = Object.hasOwn(filters, part) ? filters[part] : null;
-  return allowed ? Object.fromEntries(allowed.map(id => [id, looks[part][id]])) : looks[part];
+  const options = Object.hasOwn(optionsByRig, rig) ? optionsByRig[rig] : optionsByRig.human;
+  return Object.hasOwn(options, part) ? options[part] : looks[part];
 }

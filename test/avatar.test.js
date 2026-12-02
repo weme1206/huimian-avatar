@@ -2,15 +2,16 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { colorThemes, looks, partOptions, palettes, presets, rigDefaults } from '../src/catalog.js';
 import { normalize, renderAvatar } from '../src/avatar.js';
+import { randomAvatar } from '../src/random.js';
 
-test('covers five fantasy bases and eleven named character archetypes', () => {
-  assert.equal(presets.length, 11);
+test('presets cover every base and use parts that the editor can select', () => {
+  assert.equal(presets.length, 13);
   for (const rig of Object.keys(rigDefaults)) {
     assert.ok(presets.some(preset => preset.config.rig === rig), 'Missing base: ' + rig);
   }
   for (const preset of presets) {
-    for (const part of ['presentation', 'age', 'face', 'ears', 'hair', 'brows', 'eyes', 'nose', 'mouth', 'beard', 'earrings', 'headwear', 'collar', 'markings']) {
-      assert.ok(Object.hasOwn(looks[part], preset.config[part]), preset.id + ': invalid ' + part);
+    for (const part of Object.keys(looks)) {
+      assert.ok(Object.hasOwn(partOptions(part, preset.config.rig), preset.config[part]), preset.id + ': invalid ' + part);
     }
     assert.match(renderAvatar(preset.config), /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
   }
@@ -58,12 +59,13 @@ test('includes polished, contrasting color themes that also pass the color edito
 test('supports a transparent background without dropping any character layers', () => {
   const avatar = normalize(presets.find(preset => preset.id === 'moon-elf').config);
   const opaque = renderAvatar(avatar);
-  assert.match(opaque, new RegExp(avatar.background.color));
+  assert.match(opaque, /<path d="M0 0h512v512H0Z"/);
   avatar.background.mode = 'transparent';
   const transparent = renderAvatar(avatar);
-  assert.doesNotMatch(transparent, /<path fill="#30244a" d="M0 0h512v512H0z"/);
-  assert.match(transparent, /aria-label=/);
-  assert.match(transparent, /fill="#fff8f1"/);
+  assert.doesNotMatch(transparent, /<path d="M0 0h512v512H0Z"/);
+  for (const layer of ['shoulders', 'neck', 'collar', 'face', 'eye', 'front-hair']) {
+    assert.ok(transparent.includes('data-layer="' + layer + '"'), layer);
+  }
 });
 
 test('escapes accessible alt text and returns a self-contained, downloadable SVG', () => {
@@ -71,13 +73,15 @@ test('escapes accessible alt text and returns a self-contained, downloadable SVG
   assert.doesNotMatch(svg, /aria-label="<img/);
   assert.match(svg, /&lt;img src=x onerror=alert\(1\)&gt;/);
   assert.match(svg, /xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
-  assert.match(svg, /<linearGradient id="huimian_hair"/);
-  assert.match(svg, /fill="url\(#huimian_hair\)"/);
+  const hairId = svg.match(/<linearGradient id="([\w-]+-hair)"/)?.[1];
+  assert.ok(hairId);
+  assert.ok(svg.includes('fill="url(#' + hairId + ')"'));
 });
 
 test('renders each supported human eye shape and palette as a distinct character', () => {
-  const eyes = ['almond', 'round', 'up', 'narrow', 'smile', 'sleepy', 'slit'];
-  const renders = eyes.map(eye => renderAvatar({ ...presets[0].config, eyes: eye }));
+  const eyes = Object.keys(partOptions('eyes', 'human'));
+  const withoutIds = svg => svg.replaceAll(/huimian-[\da-z]+-[\da-z]+-/g, 'portrait-');
+  const renders = eyes.map(eye => withoutIds(renderAvatar({ ...presets[0].config, eyes: eye })));
   assert.equal(new Set(renders).size, eyes.length);
   const withColor = renderAvatar({ ...presets[0].config, colors: { ...presets[0].config.colors, hair: '#3c86a8', iris: '#df805e' } });
   assert.match(withColor, /stop-color="#3c86a8"/);
@@ -85,14 +89,75 @@ test('renders each supported human eye shape and palette as a distinct character
 });
 
 test('normalizes third-party configurations without allowing arbitrary SVG color injection', () => {
-  const avatar = renderAvatar({
+  const input = {
     ...presets[0].config,
     eyes: '<script>',
     rig: 'unknown-rig',
     colors: { hair: 'url(javascript:alert(1))' },
     background: { color: 'url(javascript:alert(1))' },
-  });
+  };
+  assert.equal(normalize(input).background.color, '#30244a');
+  const avatar = renderAvatar(input);
   assert.match(avatar, /stop-color="#9b78cf"/);
-  assert.match(avatar, /fill="#30244a"/);
+  assert.match(avatar, /stop-color="#30244a"/);
   assert.doesNotMatch(avatar, /javascript:|url\(javascript/);
+  assert.deepEqual(normalize(null), normalize([]));
+});
+
+test('fixes incompatible persisted and embedded combinations without losing finished artwork', () => {
+  const bone = normalize({ rig: 'skull', hair: 'crop', eyes: 'almond', nose: 'soft', mouth: 'smile', earrings: 'hoop' });
+  assert.deepEqual([bone.hair, bone.eyes, bone.nose, bone.mouth, bone.earrings], ['bald', 'glow', 'bone', 'teeth', 'none']);
+  const svg = renderAvatar(bone);
+  assert.match(svg, /data-layer="skull"><path [^>]* fill="url\(#[\w-]+-skin\)"/);
+  assert.match(svg, /data-layer="bone-nose"/);
+  assert.match(svg, /data-layer="bone-teeth"/);
+  assert.doesNotMatch(svg, /data-layer="(?:front-hair|earring)"/);
+  assert.equal(normalize({ rig: 'yokai', ears: 'point' }).ears, 'point');
+  assert.equal(normalize({ rig: 'human', eyes: 'hollow' }).eyes, 'almond');
+});
+
+test('all editor options render with no dangling or repeated SVG definition IDs', () => {
+  for (const rig of Object.keys(rigDefaults)) {
+    const base = presets.find(preset => preset.id === rigDefaults[rig]).config;
+    for (const part of Object.keys(looks)) {
+      for (const choice of Object.keys(partOptions(part, rig))) {
+        const avatar = renderAvatar({ ...base, [part]: choice });
+        const ids = [...avatar.matchAll(/\bid="([\w-]+)"/g)].map(match => match[1]);
+        const uniqueIds = new Set(ids);
+        const variant = rig + '/' + part + '/' + choice;
+        assert.equal(ids.length, uniqueIds.size, variant);
+        for (const [, id] of avatar.matchAll(/url\(#([\w-]+)\)/g)) {
+          assert.ok(uniqueIds.has(id), variant + ' missing ' + id);
+        }
+        assert.doesNotMatch(avatar, /undefined|NaN|Infinity/, variant);
+      }
+    }
+  }
+});
+
+test('inline copies can be namespaced without changing the artwork', () => {
+  const config = presets[0].config;
+  const first = renderAvatar(config, { idPrefix: 'widget-a' });
+  const second = renderAvatar(config, { idPrefix: 'widget-b' });
+  assert.match(first, /id="widget-a-/);
+  assert.match(second, /id="widget-b-/);
+  assert.equal(first.replaceAll('widget-a-', 'widget-b-'), second);
+  assert.equal(renderAvatar(config), renderAvatar({ ...config }));
+});
+
+test('random looks keep locked parts and only choose options from the selected base', () => {
+  const start = presets.find(preset => preset.id === 'atelier').config;
+  const locked = { rig: true, hair: true, headwear: true };
+  let seed = 98413;
+  const random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32);
+  const seen = new Set();
+  for (let i = 0; i < 40; i++) {
+    const result = randomAvatar(start, locked, random);
+    assert.equal(result.rig, start.rig);
+    assert.equal(result.hair, start.hair);
+    assert.equal(result.headwear, start.headwear);
+    assert.deepEqual(normalize(result), result);
+    seen.add(JSON.stringify(result));
+  }
+  assert.ok(seen.size > 10);
 });

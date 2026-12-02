@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111015">
   <title>绘面｜二次元角色工坊</title>
-  <link rel="stylesheet" href="design/studio.css">
+  <link rel="stylesheet" href="../design/studio.css">
 </head>
 <body>
   <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -23,13 +23,13 @@
   <header class="topbar">
     <a class="brand" href="#home" aria-label="绘面首页">
       <span class="brand-mark"><svg aria-hidden="true"><use href="#i-sparkle"/></svg></span>
-      <span class="brand-copy">绘面 <small>CHARACTER STUDIO</small></span>
+      <span class="brand-copy">绘面</span>
     </a>
     <div class="top-actions">
       <span class="saved-state"><span class="live-dot"></span><span id="save-status" role="status" aria-live="polite">已保存到本机</span></span>
       <span class="top-divider" aria-hidden="true"></span>
-      <button class="button ghost-button" id="copy-config" type="button"><svg aria-hidden="true"><use href="#i-copy"/></svg><span>复制配置</span></button>
-      <button class="button ghost-button svg-button" id="export-svg" type="button"><span>SVG</span></button>
+      <button class="button ghost-button" id="copy-config" type="button" aria-label="复制角色配置"><svg aria-hidden="true"><use href="#i-copy"/></svg><span>复制配置</span></button>
+      <button class="button ghost-button svg-button" id="export-svg" type="button" aria-label="导出 SVG">SVG</button>
       <button class="button primary-button" id="export-png" type="button"><svg aria-hidden="true"><use href="#i-download"/></svg>导出 PNG</button>
     </div>
   </header>
@@ -38,57 +38,48 @@
     <section class="studio" aria-label="动漫头像角色编辑工作台">
       <aside class="preview-column">
         <div class="page-heading">
-          <span class="eyebrow"><svg aria-hidden="true"><use href="#i-sparkle"/></svg> YOUR CHARACTER, YOUR STORY</span>
-          <h1>造一个角色，<span>开始一段故事。</span></h1>
-          <p>从眼睛的神情，到一缕不服帖的发丝。让TA成为独一无二的你。</p>
+          <h1>二次元头像工坊</h1>
+          <p>从角色预设开始，自由搭配发型、五官、饰品和配色。</p>
         </div>
         <section class="preview-card" aria-label="角色实时预览">
-          <div class="scene-header"><span class="scene-tag" id="scene-tag">01 <span>/ ORIGINAL</span></span><span class="scene-note">LIVE CANVAS <span class="live-dot"></span></span></div>
-          <div class="artboard" id="artboard" data-rig="elf">
-            <div class="stage-grid" aria-hidden="true"></div>
-            <div class="orb orb-one" aria-hidden="true"></div>
-            <div class="orb orb-two" aria-hidden="true"></div>
-            <span class="stage-index" aria-hidden="true">H · 01</span>
-            <img class="portrait" id="portrait" alt="月林精灵的实时头像预览" width="512" height="512">
-            <span class="artboard-caption" id="artboard-caption">绘面档案&nbsp; / &nbsp;精灵族</span>
+          <div class="scene-header"><span class="scene-tag">头像预览</span><span class="scene-note" id="scene-note">512 × 512</span></div>
+          <div class="artboard" id="artboard">
+            <img class="portrait" id="portrait" alt="星庭见习生的实时头像预览" width="512" height="512">
           </div>
           <div class="preview-toolbar">
-            <div class="character-label"><span class="character-avatar"><svg aria-hidden="true"><use href="#i-sparkle"/></svg></span><span class="character-details"><strong id="character-name">月林精灵</strong><span id="character-subtitle">精灵 · 青年 · 原创角色</span></span></div>
+            <div class="character-label"><span class="character-avatar"><svg aria-hidden="true"><use href="#i-sparkle"/></svg></span><span class="character-details"><strong id="character-name">星庭见习生</strong><span id="character-subtitle">人类 · 青年 · 女性</span></span></div>
             <div class="history-actions">
               <button class="icon-button" id="undo" type="button" aria-label="撤销" title="撤销" disabled><svg aria-hidden="true"><use href="#i-undo"/></svg></button>
               <button class="icon-button" id="redo" type="button" aria-label="重做" title="重做" disabled><svg aria-hidden="true"><use href="#i-redo"/></svg></button>
               <button class="button secondary-button random-button" id="randomize" type="button"><svg aria-hidden="true"><use href="#i-shuffle"/></svg><span>灵感随机</span></button>
             </div>
           </div>
-          <div class="quote-line"><span>“</span><p id="portrait-caption">沿着月色，去往森林更深的地方。</p><svg aria-hidden="true"><use href="#i-sparkle"/></svg></div>
         </section>
-        <p class="canvas-footnote"><span class="canvas-dot"></span> 每一处细节，都会实时映在画布上。</p>
       </aside>
 
       <section class="editor" aria-labelledby="editor-heading">
         <div class="editor-heading-row">
-          <div><span class="eyebrow editor-eyebrow">CRAFT A CHARACTER</span><h2 id="editor-heading">角色工坊 <span class="heading-index">STUDIO / 001</span></h2></div>
+          <h2 id="editor-heading">自定义角色</h2>
           <button class="icon-button reset-button" id="reset" type="button" aria-label="恢复初始角色" title="恢复初始角色"><svg aria-hidden="true"><use href="#i-redo"/></svg></button>
         </div>
-        <div class="preset-strip"><button class="button preset-trigger" type="button" id="presets-toggle" aria-expanded="true" aria-controls="presets-section"><span class="preset-trigger-dot"></span>灵感起点<span class="preset-count">11 位角色</span></button><span class="preset-hint">从灵感开始，再亲手调出 TA 的样子</span></div>
+        <div class="preset-strip"><button class="button preset-trigger" type="button" id="presets-toggle" aria-expanded="true" aria-controls="presets-section">角色预设<span class="preset-count" id="preset-count"></span></button></div>
         <div class="presets-viewport" id="presets-section"><div class="preset-list" id="preset-list" role="group" aria-label="快速角色预设"></div></div>
-        <div class="editor-divider"><span>PERSONALIZE</span><span>02 — 自定义五官与配色</span></div>
+        <div class="editor-divider" aria-hidden="true"></div>
         <div class="category-tabs" id="category-tabs" role="tablist" aria-label="角色部件分类"></div>
         <div class="part-tabs" id="part-tabs" role="group" aria-label="细分部件"></div>
         <section class="option-section" aria-live="polite" aria-atomic="false">
           <div class="section-heading"><div><h3 id="part-heading">角色特质</h3><p id="part-hint">选择部件，搭出自己喜欢的造型。</p></div><button class="button lock-button" id="lock-part" type="button" aria-pressed="false" aria-label="随机时锁定当前部件"><svg aria-hidden="true"><use href="#i-lock"/></svg><span>随机时锁定</span></button></div>
-          <div id="appearance"><div class="option-grid" id="option-grid"></div></div>
+          <div id="appearance" role="tabpanel"><div class="option-grid" id="option-grid"></div></div>
         </section>
         <section class="color-section" id="color-section" aria-labelledby="color-heading">
-          <div class="color-header"><div><span class="eyebrow color-eyebrow">A TOUCH OF COLOR</span><h3 id="color-heading">专属配色</h3></div><div class="palette-actions"><button class="button secondary-button palette-reset" id="palette-reset" type="button">推荐配色</button><button class="button secondary-button palette-reset" id="random-colors" type="button"><svg aria-hidden="true"><use href="#i-shuffle"/></svg>随机配色</button></div></div>
+          <div class="color-header"><h3 id="color-heading">配色</h3><div class="palette-actions"><button class="button secondary-button palette-reset" id="palette-reset" type="button">推荐配色</button><button class="button secondary-button palette-reset" id="random-colors" type="button"><svg aria-hidden="true"><use href="#i-shuffle"/></svg>随机配色</button></div></div>
           <div class="theme-choices" id="theme-choices" role="group" aria-label="协调主题配色"></div>
           <div class="color-controls" id="color-controls"></div>
-          <div class="background-control"><div class="background-picker"><label for="background-color"><span class="background-label"><svg aria-hidden="true"><use href="#i-image"/></svg>画布背景</span></label><label class="background-input-wrap" for="background-color"><input id="background-color" type="color" value="#30244a" aria-label="选择头像背景颜色"><span id="background-hex">#30244A</span></label></div><label class="transparent-toggle"><input id="transparent-background" type="checkbox"><span>透明背景</span><span class="transparent-hint">仅影响导出</span></label></div>
+          <div class="background-control"><div class="background-picker"><label for="background-color"><span class="background-label"><svg aria-hidden="true"><use href="#i-image"/></svg>画布背景</span></label><label class="background-input-wrap" for="background-color"><input id="background-color" type="color" value="#30244a" aria-label="选择头像背景颜色"><span id="background-hex">#30244A</span></label></div><label class="transparent-toggle"><input id="transparent-background" type="checkbox"><span>透明背景</span></label></div>
         </section>
-        <div class="editor-footer"><span><span class="live-dot"></span> 改变，即刻看见。</span><span>可拖进你自己的项目 <span class="footer-arrow">↗</span></span></div>
       </section>
     </section>
-    <footer class="site-footer"><span>绘面&nbsp; · &nbsp;把想象，画成角色。</span><a href="../README.md">给开发者：3 行嵌入，随处可用 ↗</a></footer>
+    <footer class="site-footer"><a href="../docs/embedding.md">开发者接入指南 ↗</a></footer>
   </main>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script type="module" src="../src/app.js"></script>

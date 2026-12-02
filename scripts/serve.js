@@ -10,7 +10,7 @@ const mimeTypes = {
   '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml',
   '.json': 'application/json; charset=utf-8', '.md': 'text/plain; charset=utf-8',
 };
-const requestedPort = process.env.PORT ?? process.argv.find(argument => /^--port=\d+$/.test(argument))?.slice(7) ?? '4173';
+const requestedPort = process.argv.find(argument => argument.startsWith('--port='))?.slice(7) ?? process.env.PORT ?? '4180';
 const port = Number(requestedPort);
 if (!Number.isSafeInteger(port) || port < 0 || port > 65535) {
   throw new TypeError('PORT must be an integer between 0 and 65535.');
@@ -63,7 +63,7 @@ server.listen(port, host, () => {
 
 server.on('error', error => {
   if (error.code === 'EADDRINUSE') {
-    console.error('绘面无法启动：端口 ' + port + ' 已被占用。可运行 npm run dev -- --port=4180 使用其他端口。');
+    console.error('绘面无法启动：端口 ' + port + ' 已被占用。可运行 npm run dev -- --port=4181 更换端口。');
     process.exitCode = 1;
     return;
   }
