@@ -1,0 +1,15 @@
+{
+  "name": "huimian-avatar",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/avatar.js",
+    "./embed": "./src/embed.js"
+  },
+  "scripts": {
+    "dev": "node scripts/serve.js",
+    "start": "node scripts/serve.js",
+    "test": "node --test"
+  }
+}
