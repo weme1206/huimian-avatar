@@ -1,6 +1,8 @@
-import { colorThemes, looks, palettes, partOptions, presets, rigDefaults } from './catalog.js';
-import { normalize, renderAvatar } from './avatar.js';
+import { colorThemes, featuredPresets, looks, palettes, partOptions, presetGroups, presets, rigDefaults, searchPresets } from './catalog.js';
+import { createStarterAvatar, normalize, renderAvatar, switchRig } from './avatar.js';
+import { avatarTags, partLabels, partTags, randomFields } from './part-tags.js';
 import { randomAvatar } from './random.js';
+import { bindRandomPanel } from './random-panel.js';
 
 const $ = selector => document.querySelector(selector);
 const icons = {
@@ -13,25 +15,25 @@ const categories = [
   { id: 'hair', label: '发型', heading: '每一款，都是你的角色', hint: '自由换发型；发型、发色随时可单独调整。', parts: ['hair'] },
   { id: 'eyes', label: '眼睛', heading: '给角色一双会说话的眼睛', hint: '一键换眼形，再单独调整眉型与瞳色。', parts: ['eyes', 'brows'] },
   { id: 'features', label: '五官', heading: '让角色有自己的表情', hint: '选择贴合角色气质的鼻型、唇形和面纹。', parts: ['nose', 'mouth', 'markings'] },
-  { id: 'style', label: '饰品', heading: '角色的点睛一笔', hint: '发饰、耳饰、胡须都可跨主题组合。', parts: ['headwear', 'earrings', 'beard'] },
-  { id: 'clothing', label: '衣领', heading: '一眼认出角色', hint: '用衣领和服饰定下骑士、魔女或修士的风格。', parts: ['collar'] },
+  { id: 'style', label: '饰品', heading: '角色的点睛一笔', hint: '发饰、眼镜、面具、翅膀都可跨种族搭配。', parts: ['headwear', 'earrings', 'eyewear', 'backwear', 'beard'] },
+  { id: 'clothing', label: '衣领', heading: '一眼认出角色', hint: '用制服、礼服或护甲搭出角色的职业与身份。', parts: ['collar'] },
   { id: 'palette', label: '配色', heading: '让角色拥有自己的颜色', hint: '可直接输入任意 HEX 颜色，预设色也可随手替换。', parts: [] },
 ];
 
 const paletteFields = [
-  { id: 'skin', label: '肤色／骨色', descriptor: 'SKIN' },
-  { id: 'hair', label: '发色', descriptor: 'HAIR' },
-  { id: 'iris', label: '瞳色', descriptor: 'IRIS' },
-  { id: 'cloth', label: '衣领', descriptor: 'CLOTH' },
-  { id: 'accent', label: '饰品', descriptor: 'ACCENT' },
+  { id: 'skin', tagField: 'skinColor' },
+  { id: 'hair', tagField: 'hairColor' },
+  { id: 'iris', tagField: 'irisColor' },
+  { id: 'cloth', tagField: 'clothColor' },
+  { id: 'accent', tagField: 'accentColor' },
 ];
 
-const partNames = {
-  presentation: '性别', rig: '种族', age: '年龄', face: '脸型', ears: '耳型', hair: '发型',
-  brows: '眉毛', eyes: '眼形', nose: '鼻子', mouth: '嘴型', markings: '面纹',
-  headwear: '发饰', earrings: '耳环', beard: '胡须', collar: '衣领',
-};
-const partGlyphs = { presentation: '✳', rig: '◉', age: '⌁', face: '◒', ears: '❧', hair: '∿', brows: '⌒', eyes: '◉', nose: '⌁', mouth: '⌣', markings: '✳', headwear: '✧', earrings: '◌', beard: '〰', collar: '⌑' };
+const partGlyphs = { presentation: '✳', rig: '◉', age: '⌁', face: '◒', ears: '❧', hair: '∿', brows: '⌒', eyes: '◉', nose: '⌁', mouth: '⌣', markings: '✳', headwear: '✧', earrings: '◌', eyewear: '◇', backwear: '❧', beard: '〰', collar: '⌑' };
+const presetById = new Map(presets.map(item => [item.id, item]));
+const orderedPresets = [...featuredPresets, ...presets.map(item => item.id).filter(id => !featuredPresets.includes(id))];
+const presetThumbnails = new Map();
+const presetsPerPage = 6;
+const presetFilter = { query: '', rig: '', group: '', page: 0 };
 
 function escapeText(input) {
   return String(input).replace(/[&<>"']/g, c => ({
@@ -39,18 +41,31 @@ function escapeText(input) {
   }[c]));
 }
 
+function tagLines({ specific = [], general = [] }) {
+  return [['specific', '专属', specific], ['general', '通用', general]]
+    .filter(([, , tags]) => tags.length)
+    .map(([kind, name, tags]) => '<div class="tag-line"><span class="tag-line-label">' + name + '标签</span>' +
+      tags.map(tag => '<span class="tag-pill" data-kind="' + kind + '">' + escapeText(tag) + '</span>').join('') + '</div>')
+    .join('');
+}
+
+function optionTitle(name, { specific, general }) {
+  return [name, specific.length && '专属：' + specific.join('、'), general.length && '通用：' + general.join('、')]
+    .filter(Boolean).join('\n');
+}
+
 function svgData(markup) {
   return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(markup);
 }
 
-const startingConfig = normalize(presets[0].config);
 const initialState = {
-  config: structuredClone(startingConfig),
+  config: createStarterAvatar(),
   locked: {},
-  selectedCategory: 'hair',
-  selectedPart: 'hair',
-  selectedPreset: presets[0].id,
+  selectedCategory: 'identity',
+  selectedPart: 'face',
+  selectedPreset: null,
 };
+const editorVersion = 2;
 
 let state;
 let history = [];
@@ -70,7 +85,7 @@ function snapshot() {
 function saveToLocal() {
   const status = $('#save-status');
   try {
-    localStorage.setItem('huimian:design:v1', snapshot());
+    localStorage.setItem('huimian:design:v1', JSON.stringify({ ...state, editorVersion }));
     status.textContent = '已保存到本机';
   } catch {
     status.textContent = '本机暂不可保存';
@@ -87,15 +102,19 @@ function showToast(message) {
 
 function describe(config) {
   const rig = looks.rig[config.rig] ?? '角色';
-  const identity = config.rig === 'skull' ? [rig] : [rig, looks.age[config.age], looks.presentation[config.presentation]];
-  return { preset: presets.find(item => item.id === state.selectedPreset), line: identity.join(' · ') };
+  const identity = [rig];
+  if (config.age !== 'none') identity.push(looks.age[config.age]);
+  if (config.rig !== 'skull') identity.push(looks.presentation[config.presentation]);
+  const preset = presetById.get(state.selectedPreset);
+  return { preset, line: preset?.subtitle ?? identity.join(' · ') };
 }
 
 function refresh() {
   const config = state.config;
+  const tags = avatarTags(config);
   const person = describe(config);
   const preset = person.preset;
-  const name = preset?.name ?? '我的原创角色';
+  const name = preset?.name ?? (JSON.stringify(config) === JSON.stringify(initialState.config) ? '基础脸' : '我的原创角色');
   $('#portrait').src = svgData(renderAvatar({ ...config, name }));
   $('#portrait').alt = name + '的' + person.line + '头像预览';
   $('#character-name').textContent = name;
@@ -105,29 +124,49 @@ function refresh() {
   $('#background-color').value = config.background.color;
   $('#transparent-background').checked = config.background.mode === 'transparent';
   $('#background-hex').textContent = config.background.color.toUpperCase();
+  $('#avatar-tags').innerHTML = tagLines({ general: tags.general });
+  $('#selected-background-tags').innerHTML = tagLines({
+    specific: [...tags.parts.backgroundMode.specific, ...tags.parts.backgroundColor.specific],
+    general: [...new Set([...tags.parts.backgroundMode.general, ...tags.parts.backgroundColor.general])],
+  });
   $('#undo').disabled = history.length === 0;
   $('#redo').disabled = future.length === 0;
   document.querySelectorAll('.preset-card').forEach(button => {
     button.setAttribute('aria-pressed', String(button.dataset.preset === state.selectedPreset));
   });
   renderTabs();
-  renderAppearance();
-  renderColors();
+  renderAppearance(tags.parts);
+  renderColors(tags.parts);
   saveToLocal();
 }
 
 function renderPresetList() {
-  $('#preset-count').textContent = presets.length + ' 位';
-  $('#preset-list').innerHTML = presets.map(preset =>
-    '<button type="button" class="preset-card" data-preset="' + escapeText(preset.id) + '" aria-pressed="false" title="' + escapeText(preset.name + ' · ' + preset.subtitle) + '">' +
-    '<img class="preset-avatar" alt="" width="45" height="45" decoding="async" src="' +
-    svgData(renderAvatar(preset.config, { frame: 'face' })) + '"><span class="preset-text"><strong>' +
-    escapeText(preset.name) + '</strong><small>' + escapeText(preset.subtitle) + '</small></span></button>',
-  ).join('');
+  const matches = new Set(searchPresets(presetFilter).map(item => item.id));
+  const shown = orderedPresets.filter(id => matches.has(id));
+  const pages = Math.ceil(shown.length / presetsPerPage);
+  presetFilter.page = Math.min(presetFilter.page, Math.max(0, pages - 1));
+  const start = presetFilter.page * presetsPerPage;
+  const cards = shown.slice(start, start + presetsPerPage).map(id => {
+    const preset = presetById.get(id);
+    if (!presetThumbnails.has(id)) presetThumbnails.set(id, svgData(renderAvatar(preset.config, { frame: 'preview' })));
+    return '<button type="button" class="preset-card" data-preset="' + escapeText(id) + '" aria-pressed="' +
+      String(id === state.selectedPreset) + '" title="' + escapeText(preset.name + ' · ' + preset.subtitle) + '">' +
+      '<img class="preset-avatar" alt="" width="45" height="45" decoding="async" src="' +
+      presetThumbnails.get(id) + '"><span class="preset-text"><strong>' + escapeText(preset.name) +
+      '</strong><small>' + escapeText(preset.subtitle) + '</small></span></button>';
+  });
+  $('#preset-list').innerHTML = cards.join('') ||
+    '<p class="preset-empty">没找到符合条件的角色。<button class="button secondary-button" type="button" data-clear-filters>清除筛选</button></p>';
+  $('#preset-status').textContent = pages > 1 ? '共 ' + shown.length + ' 位 · 第 ' + (presetFilter.page + 1) + ' / ' + pages + ' 页' :
+    '共 ' + shown.length + ' 位';
+  $('#preset-pagination').hidden = pages <= 1;
+  $('#preset-prev').disabled = presetFilter.page === 0;
+  $('#preset-next').disabled = presetFilter.page >= pages - 1;
 }
 
 function renderTabs() {
   const current = categories.find(category => category.id === state.selectedCategory) ?? categories[1];
+  state.selectedPart = current.parts.includes(state.selectedPart) ? state.selectedPart : current.parts[0];
   $('#category-tabs').innerHTML = categories.map(category =>
     '<button type="button" role="tab" class="category-tab' + (category.id === current.id ? ' active' : '') +
     '" id="tab-' + category.id + '" aria-selected="' + String(category.id === current.id) +
@@ -139,48 +178,58 @@ function renderTabs() {
   $('#lock-part').setAttribute('aria-pressed', String(Boolean(state.locked[state.selectedPart])));
   $('#presets-toggle').setAttribute('aria-expanded', String(!$('#presets-section').hidden));
   const parts = $('#part-tabs');
-  state.selectedPart = current.parts.includes(state.selectedPart) ? state.selectedPart : current.parts[0];
   parts.innerHTML = current.id === 'palette' ? '' : current.parts.map(part =>
     '<button class="part-tab' + (part === state.selectedPart ? ' active' : '') + '" type="button" data-select-part="' +
     escapeText(part) + '" aria-pressed="' + String(part === state.selectedPart) + '"><span aria-hidden="true">' +
-    escapeText(partGlyphs[part]) + '</span>' + escapeText(partNames[part]) + '</button>',
+    escapeText(partGlyphs[part]) + '</span>' + escapeText(partLabels[part]) + '</button>',
   ).join('');
 }
 
 const optionFrames = {
   face: 'face', eyes: 'eyes', brows: 'eyes', nose: 'nose', mouth: 'mouth',
-  headwear: 'hat', beard: 'beard', collar: 'collar', markings: 'face',
+  headwear: 'hat', beard: 'beard', collar: 'collar', markings: 'face', eyewear: 'face', backwear: 'full',
 };
 
 function artThumbnail(part, item, config) {
   let preview = { ...config, [part]: item };
   let frame = optionFrames[part] ?? 'head';
   if (part === 'rig') {
-    preview = presets.find(preset => preset.id === rigDefaults[item]).config;
+    preview = presetById.get(rigDefaults[item]).config;
+    frame = 'preview';
   } else if (part === 'hair') {
     preview.headwear = 'none';
-  } else if (['face', 'eyes', 'brows', 'nose', 'mouth', 'ears', 'earrings', 'markings'].includes(part)) {
+  } else if (['face', 'eyes', 'brows', 'nose', 'mouth', 'ears', 'earrings', 'markings', 'eyewear'].includes(part)) {
     preview.headwear = 'none';
-    preview.hair = config.rig === 'skull' ? 'bald' : 'recede';
+    const furEars = ['cat', 'fox', 'wolf', 'rabbit', 'bear'];
+    const showHair = part === 'ears' && furEars.includes(item);
+    preview.hair = config.rig === 'skull' || part === 'face' ? 'bald' : showHair ? 'crop' : 'recede';
+    if (part !== 'eyewear') preview.eyewear = 'none';
     if (part === 'mouth') preview.beard = 'none';
-    if (part === 'earrings') frame = config.ears === 'fox' ? 'foxEar' : 'ear';
+    if (part === 'earrings') frame = furEars.includes(config.ears) ? 'furEar' : 'ear';
   } else if (part === 'collar') {
     preview.hair = 'bald';
-    preview.headwear = preview.beard = 'none';
+    preview.headwear = preview.beard = preview.backwear = 'none';
+  } else if (part === 'headwear') {
+    preview.backwear = 'none';
+    if (item === 'astronaut') frame = 'preview';
+    if (item === 'hood' || item === 'helmet') frame = 'head';
+  } else if (part === 'backwear') {
+    preview.headwear = 'none';
   }
   const svg = renderAvatar(preview, { frame });
   return '<span class="option-thumb" aria-hidden="true"><img class="option-art" alt="" width="92" height="62" decoding="async" src="' +
     svgData(svg) + '"></span>';
 }
 
-function renderAppearance() {
+function renderAppearance(tags) {
   const category = categories.find(item => item.id === state.selectedCategory);
   const selectedPart = state.selectedPart;
-  $('#part-heading').textContent = partNames[selectedPart] ? '挑选' + partNames[selectedPart] : (category?.heading ?? '');
+  $('#part-heading').textContent = partLabels[selectedPart] ? '挑选' + partLabels[selectedPart] : (category?.heading ?? '');
   $('#part-hint').textContent = selectedPart === 'earrings'
     ? '长发或帽子可能盖住一侧耳饰。'
     : category?.hint ?? '';
   const grid = $('#option-grid');
+  $('#selected-part-tags').innerHTML = selectedPart ? tagLines(tags[selectedPart]) : '';
   if (!category?.parts.length) {
     grid.innerHTML = '<span class="empty-options">切换上方色板，或拖动取色器输入任意 HEX 色号。</span>';
     $('#lock-part').setAttribute('aria-pressed', 'false');
@@ -191,7 +240,8 @@ function renderAppearance() {
   const scroll = grid.dataset.part === part ? grid.scrollTop : 0;
   grid.innerHTML = Object.entries(partOptions(part, state.config.rig)).map(([id, title]) => {
     return '<button type="button" class="option-card" data-part="' + escapeText(part) + '" data-value="' + escapeText(id) +
-      '" aria-pressed="' + String(id === state.config[part]) + '" aria-label="' + escapeText(title) + '">' +
+      '" aria-pressed="' + String(id === state.config[part]) + '" aria-label="' + escapeText(title) +
+      '" title="' + escapeText(optionTitle(title, partTags(part, id))) + '">' +
       artThumbnail(part, id, state.config) +
       '<span class="option-name">' + escapeText(title) + '</span>' +
       '<span class="option-badge">' + icons.check + '</span></button>';
@@ -200,21 +250,24 @@ function renderAppearance() {
   grid.scrollTop = scroll;
 }
 
-function renderColors() {
+function renderColors(tags) {
   const container = $('#color-controls');
   container.innerHTML = paletteFields.map(field => {
     const selected = state.config.colors[field.id];
+    const label = randomFields[field.tagField];
     const swatches = Object.entries(palettes[field.id] ?? palettes.accent);
-    return '<div class="color-row"><label for="color-' + field.id + '">' + escapeText(field.label) +
-      '<span class="color-code">' + escapeText(field.descriptor) + '</span></label><div class="color-row-controls">' +
-      '<div class="color-swatches" role="group" aria-label="' + escapeText(field.label) + '预设颜色">' +
+    return '<div class="color-entry"><div class="color-row"><label for="color-' + field.id + '">' + escapeText(label) +
+      '<span class="color-code">' + escapeText(selected.toUpperCase()) + '</span></label><div class="color-row-controls">' +
+      '<div class="color-swatches" role="group" aria-label="' + escapeText(label) + '预设颜色">' +
       swatches.map(([color, name]) =>
         '<button type="button" class="tiny-swatch' + (selected.toLowerCase() === color.toLowerCase() ? ' active' : '') +
         '" style="--swatch:' + color + '" data-color-group="' + field.id + '" data-color="' + color +
-        '" aria-label="' + escapeText(field.label + '：' + name) + '" aria-pressed="' +
-        String(selected.toLowerCase() === color.toLowerCase()) + '" title="' + escapeText(name) + '"></button>',
+        '" aria-label="' + escapeText(label + '：' + name) + '" aria-pressed="' +
+        String(selected.toLowerCase() === color.toLowerCase()) + '" title="' +
+        escapeText(optionTitle(name, partTags(field.tagField, color))) + '"></button>',
       ).join('') + '</div><input class="swatch-input" id="color-' + field.id + '" type="color" value="' +
-      escapeText(selected) + '" aria-label="自定义' + escapeText(field.label) + '"></div></div>';
+      escapeText(selected) + '" aria-label="自定义' + escapeText(label) + '"></div></div>' +
+      '<div class="tag-inspector" aria-label="当前' + escapeText(label) + '标签">' + tagLines(tags[field.tagField]) + '</div></div>';
   }).join('');
   const chosen = colorThemes.find(theme =>
     theme.background === state.config.background.color &&
@@ -268,22 +321,8 @@ function changePart(part, value) {
       return;
     }
     const previous = state.config;
-    const nextBase = presets.find(preset => preset.id === rigDefaults[value]).config;
-    const next = { ...previous, rig: value };
     state.locked = { ...state.locked };
-    const shapeChanges = value === 'skull' || previous.rig === 'skull';
-    if (shapeChanges) {
-      for (const key of ['presentation', 'age', 'face', 'hair', 'brows', 'eyes', 'nose', 'mouth', 'beard', 'earrings', 'headwear', 'markings']) {
-        next[key] = nextBase[key];
-      }
-      next.colors = { ...next.colors, skin: nextBase.colors.skin };
-    }
-    next.ears = nextBase.ears;
-    if (value === 'demon') {
-      next.headwear = nextBase.headwear;
-      next.colors = { ...next.colors, skin: nextBase.colors.skin };
-    }
-    state.config = normalize(next);
+    state.config = { ...switchRig(previous, value), headwear: previous.headwear, backwear: previous.backwear };
     state.selectedPreset = null;
     for (const key of Object.keys(state.locked)) {
       if (previous[key] !== state.config[key]) delete state.locked[key];
@@ -305,7 +344,16 @@ function restoreHistory(stack, other) {
 }
 
 function renderEverything() {
-  renderPresetList();
+  const setOptions = (selector, label, entries) => {
+    $(selector).innerHTML = '<option value="">' + label + '</option>' + Object.entries(entries).map(([id, name]) =>
+      '<option value="' + escapeText(id) + '">' + escapeText(name) + '</option>',
+    ).join('');
+  };
+  setOptions('#preset-rig', '全部种族', looks.rig);
+  setOptions('#preset-group', '全部题材', presetGroups);
+  $('#preset-count').textContent = presets.length + ' 位';
+  const selectedIndex = orderedPresets.indexOf(state.selectedPreset);
+  if (selectedIndex >= 0) presetFilter.page = Math.floor(selectedIndex / presetsPerPage);
   render();
 }
 
@@ -315,7 +363,15 @@ function randomize() {
     state.config = next;
     state.selectedPreset = null;
   });
-  showToast('已生成新的角色搭配。');
+  showToast('已随机搭配角色。');
+}
+
+function applyRandomConfig(config, completely) {
+  commit(() => {
+    state.config = config;
+    state.selectedPreset = null;
+  });
+  showToast(completely ? '已完全随机生成角色。' : '已生成符合条件的角色。');
 }
 
 function randomizeColors() {
@@ -399,9 +455,26 @@ async function copyConfig() {
 }
 
 function bindEvents() {
+  for (const [selector, field, eventType] of [['#preset-search', 'query', 'input'], ['#preset-rig', 'rig', 'change'],
+    ['#preset-group', 'group', 'change']]) {
+    $(selector).addEventListener(eventType, event => {
+      presetFilter[field] = event.target.value;
+      presetFilter.page = 0;
+      renderPresetList();
+    });
+  }
+  $('#preset-prev').addEventListener('click', () => { presetFilter.page--; renderPresetList(); });
+  $('#preset-next').addEventListener('click', () => { presetFilter.page++; renderPresetList(); });
   $('#preset-list').addEventListener('click', event => {
+    if (event.target.closest('[data-clear-filters]')) {
+      Object.assign(presetFilter, { query: '', rig: '', group: '', page: 0 });
+      $('#preset-search').value = $('#preset-rig').value = $('#preset-group').value = '';
+      renderPresetList();
+      $('#preset-search').focus();
+      return;
+    }
     const button = event.target.closest('[data-preset]');
-    const preset = presets.find(item => item.id === button?.dataset.preset);
+    const preset = presetById.get(button?.dataset.preset);
     if (preset) applyPreset(preset);
   });
   $('#category-tabs').addEventListener('click', event => {
@@ -434,15 +507,16 @@ function bindEvents() {
   $('#undo').addEventListener('click', () => restoreHistory(history, future));
   $('#redo').addEventListener('click', () => restoreHistory(future, history));
   $('#reset').addEventListener('click', () => {
-    const before = snapshot();
-    if (before === JSON.stringify(initialState)) return;
+    if (snapshot() === JSON.stringify(initialState)) return;
+    $('#presets-section').hidden = true;
     commit(() => { state = structuredClone(initialState); }, { keepPreset: true });
-    showToast('已恢复' + presets[0].name + '。');
+    showToast('已回到基础脸，可撤销。');
   });
   $('#presets-toggle').addEventListener('click', () => {
     const section = $('#presets-section');
     section.hidden = !section.hidden;
     $('#presets-toggle').setAttribute('aria-expanded', String(!section.hidden));
+    if (!section.hidden) renderPresetList();
   });
   $('#lock-part').addEventListener('click', () => {
     const key = state.selectedPart;
@@ -475,7 +549,7 @@ function bindEvents() {
   });
   $('#palette-reset').addEventListener('click', () => {
     commit(() => { state.config.colors = structuredClone(
-      presets.find(item => item.id === state.selectedPreset)?.config.colors ?? initialState.config.colors,
+      (presetById.get(state.selectedPreset) ?? presetById.get(rigDefaults[state.config.rig])).config.colors,
     ); });
     showToast('已恢复角色预设的推荐配色。');
   });
@@ -495,7 +569,10 @@ function bindEvents() {
   });
   $('#copy-config').addEventListener('click', copyConfig);
   document.addEventListener('keydown', event => {
+    if ($('#random-panel').open) return;
     if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+    if (event.target instanceof HTMLElement && (event.target.isContentEditable ||
+      event.target.matches('input:not([type="checkbox"]):not([type="color"]), textarea, select'))) return;
     if (event.key.toLowerCase() === 'z') {
       event.preventDefault();
       if (event.shiftKey) restoreHistory(future, history);
@@ -513,13 +590,20 @@ function restoreSession() {
     const saved = JSON.parse(localStorage.getItem('huimian:design:v1') || 'null');
     if (!saved?.config || saved.config.schemaVersion !== 1) return structuredClone(initialState);
     const savedConfig = normalize(saved.config);
-    if (!presets.some(item => item.id === saved.selectedPreset)) saved.selectedPreset = null;
+    const locked = saved.locked || {};
+    const selectedPreset = presetById.get(saved.selectedPreset);
+    // Replace the previous automatic starting portrait without clearing edited drafts.
+    if (saved.editorVersion == null && selectedPreset?.id === 'atelier' &&
+        saved.selectedCategory === 'hair' && saved.selectedPart === 'hair' && !Object.values(locked).some(Boolean) &&
+        JSON.stringify(savedConfig) === JSON.stringify(normalize(selectedPreset.config))) {
+      return structuredClone(initialState);
+    }
     return {
       config: savedConfig,
-      locked: saved.locked || {},
-      selectedCategory: categories.some(category => category.id === saved.selectedCategory) ? saved.selectedCategory : 'hair',
-      selectedPart: saved.selectedPart || 'hair',
-      selectedPreset: saved.selectedPreset,
+      locked,
+      selectedCategory: categories.some(category => category.id === saved.selectedCategory) ? saved.selectedCategory : initialState.selectedCategory,
+      selectedPart: saved.selectedPart || initialState.selectedPart,
+      selectedPreset: selectedPreset?.id ?? null,
     };
   } catch {
     return structuredClone(initialState);
@@ -528,4 +612,5 @@ function restoreSession() {
 
 state = restoreSession();
 bindEvents();
+bindRandomPanel(applyRandomConfig);
 renderEverything();

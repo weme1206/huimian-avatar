@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#111015">
   <title>绘面｜二次元角色工坊</title>
   <link rel="stylesheet" href="../design/studio.css">
+  <link rel="stylesheet" href="../design/random-panel.css">
 </head>
 <body>
   <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -16,6 +17,7 @@
     <symbol id="i-check" viewBox="0 0 20 20"><path d="m4 10 4 4 8-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-undo" viewBox="0 0 24 24"><path d="m9 14-5-5 5-5M5 9h9a6 6 0 1 1 0 12h-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5m4 5h-9a6 6 0 1 0 0 12h2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 5v5h5m-4.7-.5a8 8 0 1 1 .8 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
     <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="9" cy="10" r="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m4 17 5-5 4 4 3-3 4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   </svg>
@@ -39,48 +41,141 @@
       <aside class="preview-column">
         <div class="page-heading">
           <h1>二次元头像工坊</h1>
-          <p>从角色预设开始，自由搭配发型、五官、饰品和配色。</p>
+          <p>从人类中性脸开始，逐项搭配五官、发型和服饰。</p>
         </div>
         <section class="preview-card" aria-label="角色实时预览">
-          <div class="scene-header"><span class="scene-tag">头像预览</span><span class="scene-note" id="scene-note">512 × 512</span></div>
-          <div class="artboard" id="artboard">
-            <img class="portrait" id="portrait" alt="星庭见习生的实时头像预览" width="512" height="512">
+          <div class="scene-header"><span class="scene-tag">头像预览</span><span class="scene-note" id="scene-note">透明背景</span></div>
+          <div class="artboard" id="artboard" data-background="transparent">
+            <img class="portrait" id="portrait" alt="人类中性基础脸预览" width="512" height="512">
           </div>
           <div class="preview-toolbar">
-            <div class="character-label"><span class="character-avatar"><svg aria-hidden="true"><use href="#i-sparkle"/></svg></span><span class="character-details"><strong id="character-name">星庭见习生</strong><span id="character-subtitle">人类 · 青年 · 女性</span></span></div>
+            <div class="character-label"><span class="character-avatar"><svg aria-hidden="true"><use href="#i-sparkle"/></svg></span><span class="character-details"><strong id="character-name">基础脸</strong><span id="character-subtitle">人类 · 成年 · 中性</span></span></div>
             <div class="history-actions">
               <button class="icon-button" id="undo" type="button" aria-label="撤销" title="撤销" disabled><svg aria-hidden="true"><use href="#i-undo"/></svg></button>
               <button class="icon-button" id="redo" type="button" aria-label="重做" title="重做" disabled><svg aria-hidden="true"><use href="#i-redo"/></svg></button>
-              <button class="button secondary-button random-button" id="randomize" type="button"><svg aria-hidden="true"><use href="#i-shuffle"/></svg><span>灵感随机</span></button>
+              <button class="button secondary-button random-button" id="randomize" type="button" title="随机搭配部件和配色，保留锁定项"><svg aria-hidden="true"><use href="#i-shuffle"/></svg><span>快速随机</span></button>
             </div>
           </div>
+          <details class="portrait-tags" id="portrait-tags">
+            <summary>当前头像标签</summary>
+            <div class="tag-inspector" id="avatar-tags"></div>
+          </details>
         </section>
       </aside>
 
       <section class="editor" aria-labelledby="editor-heading">
         <div class="editor-heading-row">
           <h2 id="editor-heading">自定义角色</h2>
-          <button class="icon-button reset-button" id="reset" type="button" aria-label="恢复初始角色" title="恢复初始角色"><svg aria-hidden="true"><use href="#i-redo"/></svg></button>
+          <button class="button ghost-button reset-button" id="reset" type="button"><svg aria-hidden="true"><use href="#i-reset"/></svg>重置为基础脸</button>
         </div>
-        <div class="preset-strip"><button class="button preset-trigger" type="button" id="presets-toggle" aria-expanded="true" aria-controls="presets-section">角色预设<span class="preset-count" id="preset-count"></span></button></div>
-        <div class="presets-viewport" id="presets-section"><div class="preset-list" id="preset-list" role="group" aria-label="快速角色预设"></div></div>
+        <div class="preset-strip">
+          <button class="button preset-trigger" type="button" id="presets-toggle" aria-expanded="false" aria-controls="presets-section">角色预设<span class="preset-count" id="preset-count"></span></button>
+          <button class="button random-panel-trigger" id="open-random-panel" type="button" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-shuffle"/></svg>随机生成</button>
+        </div>
+        <div class="presets-viewport" id="presets-section" hidden>
+          <div class="preset-filters" role="search" aria-label="筛选角色预设">
+            <input id="preset-search" type="search" autocomplete="off" aria-label="搜索角色或身份" placeholder="搜索角色">
+            <select id="preset-rig" aria-label="按种族筛选"></select>
+            <select id="preset-group" aria-label="按题材筛选"></select>
+          </div>
+          <div class="preset-list" id="preset-list" role="group" aria-label="快速角色预设"></div>
+          <div class="preset-navigation">
+            <span id="preset-status" role="status"></span>
+            <div class="preset-pagination" id="preset-pagination" role="group" aria-label="角色预设分页">
+              <button class="button secondary-button" id="preset-prev" type="button">上一页</button>
+              <button class="button secondary-button" id="preset-next" type="button">下一页</button>
+            </div>
+          </div>
+        </div>
         <div class="editor-divider" aria-hidden="true"></div>
         <div class="category-tabs" id="category-tabs" role="tablist" aria-label="角色部件分类"></div>
         <div class="part-tabs" id="part-tabs" role="group" aria-label="细分部件"></div>
         <section class="option-section" aria-live="polite" aria-atomic="false">
-          <div class="section-heading"><div><h3 id="part-heading">角色特质</h3><p id="part-hint">选择部件，搭出自己喜欢的造型。</p></div><button class="button lock-button" id="lock-part" type="button" aria-pressed="false" aria-label="随机时锁定当前部件"><svg aria-hidden="true"><use href="#i-lock"/></svg><span>随机时锁定</span></button></div>
-          <div id="appearance" role="tabpanel"><div class="option-grid" id="option-grid"></div></div>
+          <div class="section-heading"><div><h3 id="part-heading">挑选脸型</h3><p id="part-hint">选择部件，搭出自己喜欢的造型。</p></div><button class="button lock-button" id="lock-part" type="button" aria-pressed="false" aria-label="快速随机时锁定当前部件" title="快速随机时保留这个部件"><svg aria-hidden="true"><use href="#i-lock"/></svg><span>锁定部件</span></button></div>
+          <div id="appearance" role="tabpanel">
+            <div class="option-grid" id="option-grid"></div>
+            <div class="tag-inspector part-tags" id="selected-part-tags"></div>
+          </div>
         </section>
         <section class="color-section" id="color-section" aria-labelledby="color-heading">
           <div class="color-header"><h3 id="color-heading">配色</h3><div class="palette-actions"><button class="button secondary-button palette-reset" id="palette-reset" type="button">推荐配色</button><button class="button secondary-button palette-reset" id="random-colors" type="button"><svg aria-hidden="true"><use href="#i-shuffle"/></svg>随机配色</button></div></div>
           <div class="theme-choices" id="theme-choices" role="group" aria-label="协调主题配色"></div>
           <div class="color-controls" id="color-controls"></div>
-          <div class="background-control"><div class="background-picker"><label for="background-color"><span class="background-label"><svg aria-hidden="true"><use href="#i-image"/></svg>画布背景</span></label><label class="background-input-wrap" for="background-color"><input id="background-color" type="color" value="#30244a" aria-label="选择头像背景颜色"><span id="background-hex">#30244A</span></label></div><label class="transparent-toggle"><input id="transparent-background" type="checkbox"><span>透明背景</span></label></div>
+          <div class="background-control"><div class="background-picker"><label for="background-color"><span class="background-label"><svg aria-hidden="true"><use href="#i-image"/></svg>画布背景</span></label><label class="background-input-wrap" for="background-color"><input id="background-color" type="color" value="#ced1ed" aria-label="选择头像背景颜色"><span id="background-hex">#CED1ED</span></label></div><label class="transparent-toggle"><input id="transparent-background" type="checkbox" checked><span>透明背景</span></label></div>
+          <div class="tag-inspector part-tags" id="selected-background-tags"></div>
         </section>
       </section>
     </section>
     <footer class="site-footer"><a href="../docs/embedding.md">开发者接入指南 ↗</a></footer>
   </main>
+  <dialog class="random-dialog" id="random-panel" aria-labelledby="random-dialog-title">
+    <form class="random-form" id="random-form" novalidate>
+      <header class="random-header">
+        <div>
+          <h2 id="random-dialog-title">随机生成</h2>
+          <p>命中标签须全部满足，排除标签遇到任一项就跳过。</p>
+        </div>
+        <button class="icon-button random-close" id="close-random-panel" type="button" aria-label="关闭随机生成">×</button>
+      </header>
+      <div class="random-content">
+        <section class="random-controls" aria-label="编辑随机条件">
+          <div class="random-field-row">
+            <label class="random-field" for="random-field">
+              <span>选择条件范围</span>
+              <select id="random-field" autofocus></select>
+            </label>
+            <label class="random-field" id="random-value-field" for="random-value" hidden>
+              <span>指定配置</span>
+              <select id="random-value"></select>
+            </label>
+            <div class="random-field" id="random-color-field" hidden>
+              <label for="random-hex">指定 HEX 颜色</label>
+              <div class="random-color-entry">
+                <input id="random-hex" type="text" maxlength="7" spellcheck="false" autocomplete="off" placeholder="#569CD6">
+                <input id="random-color-picker" type="color" value="#569cd6" aria-label="选择指定颜色">
+              </div>
+            </div>
+          </div>
+          <div class="random-scope-note" id="random-scope-note"></div>
+          <div class="random-tag-tools">
+            <fieldset class="random-mode">
+              <legend class="visually-hidden">选择标签操作</legend>
+              <label><input name="random-tag-mode" type="radio" value="include" checked>命中</label>
+              <label><input name="random-tag-mode" type="radio" value="exclude">排除</label>
+            </fieldset>
+            <label class="random-field random-tag-search" for="random-tag-search">
+              <span class="visually-hidden">搜索标签</span>
+              <input id="random-tag-search" type="search" autocomplete="off" placeholder="搜索标签">
+            </label>
+          </div>
+          <div class="random-tag-list" id="random-tag-list"></div>
+        </section>
+        <section class="random-summary" aria-labelledby="random-summary-heading">
+          <div class="random-summary-heading">
+            <h3 id="random-summary-heading">已设条件</h3>
+            <button class="button secondary-button" type="button" id="clear-random-rules">清空全部</button>
+          </div>
+          <p id="random-rule-status" class="visually-hidden" role="status"></p>
+          <div id="random-rule-list" class="random-rule-list"></div>
+        </section>
+      </div>
+      <footer class="random-footer">
+        <div class="random-error" id="random-errors" tabindex="-1" role="alert" hidden></div>
+        <div class="random-affinity">
+          <div class="random-affinity-heading">
+            <label for="random-affinity">搭配关联度</label>
+            <output id="random-affinity-value" for="random-affinity" aria-hidden="true">0</output>
+          </div>
+          <input type="range" id="random-affinity" min="-100" max="100" step="1" value="0">
+          <div class="random-affinity-scale" aria-hidden="true"><span>−100 相反</span><span>0 无关联</span><span>+100 相关</span></div>
+        </div>
+        <div class="random-footer-actions">
+          <button class="button secondary-button" id="random-completely" type="button">完全随机</button>
+          <button class="button primary-button" id="random-with-conditions" type="submit">按条件生成</button>
+        </div>
+      </footer>
+    </form>
+  </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script type="module" src="../src/app.js"></script>
 </body>

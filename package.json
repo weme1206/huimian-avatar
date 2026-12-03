@@ -1,15 +1,21 @@
 {
   "name": "huimian-avatar",
   "version": "0.1.0",
-  "private": true,
+  "description": "A zero-dependency anime avatar workshop with composable SVG parts, tags and affinity-aware random generation.",
+  "keywords": ["anime-avatar", "avatar-builder", "svg", "web-component", "character-generator"],
+  "license": "MIT",
   "type": "module",
   "exports": {
     ".": "./src/avatar.js",
-    "./embed": "./src/embed.js"
+    "./embed": "./src/embed.js",
+    "./random": "./src/random.js",
+    "./tags": "./src/part-tags.js",
+    "./tag-vectors": "./src/tag-vectors.js"
   },
   "scripts": {
     "dev": "node scripts/serve.js",
     "start": "node scripts/serve.js",
-    "test": "node --test"
+    "test": "node --test",
+    "public-assets": "node scripts/build-public-assets.mjs"
   }
 }

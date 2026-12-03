@@ -1,47 +1,79 @@
 # 绘面 · 二次元角色工坊
 
-从眼睛神情到发色服饰，亲手拼出独一无二的动漫角色。**绘面**可以独立使用，也可以用零依赖组件嵌入其他网页和软件。
-## 立即试用
+**把世界观写进一张脸。** 绘面是一套零依赖、可嵌入的二次元头像生成器：从一张中性人类脸开始，把种族、身份、五官、发型、服饰、颜色和饰品组合成完整角色。它不是随机贴图，而是带有图层语法、兼容规则、标签和多维向量的角色创作工坊。
 
-安装 Node.js 20 或更新版本。Windows 下双击 [start-4180.bat](start-4180.bat)，也可以在项目根目录运行以下命令。
+## 先看效果
+
+![绘面工作台](docs/assets/workbench.png)
+
+![30 个代表性头像](docs/assets/representative-grid.png)
+
+> 展示墙由项目自己的 SVG 预设生成，5 列 × 6 行，共 30 个代表性角色。预览与导出使用同一套原画，不依赖外部图片或在线服务。
+
+## 亮点
+
+- **角色范围广**：人类、精灵、魔女、骑士、老者、骷髅、魔物、妖族、兽人、神族、机械和外星人；猫娘、狐娘、狼女、龙女、天使、国王、科学家、医生、机器人、独眼、三眼等身份都能组合。
+- **组合有秩序**：固定图层顺序和兼容范围让帽子只遮挡实际覆盖的头发区域，特殊种族拥有适配的眼窝、鼻腔、齿列和遮挡规则。
+- **眼睛与颜色可调**：大眼、窄眼、异形眼、复眼、瞳色 HEX、发色、肤色、服装和饰品颜色均可独立调整。
+- **随机不是盲抽**：支持完全随机、按命中标签、按排除标签、指定具体配置和颜色；关联度 -100 到 +100 会让后续部件参考已经选出的性别、种族与身份。
+- **适合接入**：零依赖 SVG 函数、原生 Web Component、可序列化 JSON 配置，适用于网页、React/Vue/Svelte、桌面 WebView 和游戏工具链。
+
+## 快速开始
+
+需要 Node.js 20+。Windows 可双击 [start-4180.bat](start-4180.bat)，或在项目根目录运行：
 
 ```bash
 npm run dev
 ```
 
-访问 [本地工作台](http://127.0.0.1:4180/)。如需临时更换端口，可运行 `npm run dev -- --port=4181`。启动和使用均无需登录、后端或安装额外包。角色图形完全矢量化，可离线生成。
+然后打开 <http://127.0.0.1:4180/>。项目不需要登录、数据库、API Key 或额外依赖。
 
-## 已实现
+常用命令：
 
-- **13 套角色预设。** 默认角色「星庭见习生」采用蓝紫色长辫、宝石礼帽和刺绣礼服。另有少女、精灵、魔女、老巫婆、骑士、古武老者、修士、老爷爷、骷髅、魔物、妖怪和霜羽术士。
-- **部件可以独立组合。** 6 种脸型、13 个发型选项、11 种眼部选项、12 种衣领，以及眉、鼻、嘴、耳、胡须、面纹和饰品。骷髅使用适配的眼窝、鼻腔和齿列。预览和部件图卡使用同一套原画。
-- **配色和透明背景。** 分别调整肤色、发色、瞳色、服装和饰品。可使用自定义 HEX 颜色、6 套主题和独立背景色。透明模式在画布上显示棋盘格，导出保留透明像素。
-- **完整创作体验：** 本地自动存档、随机角色、部件锁定、撤销重做和快捷键、角色 JSON 配置、1024 像素 PNG 和可无限放大的 SVG 导出。
-- **可集成可扩展：** 不依赖 UI 框架的头像生成器、原生 `<huimian-avatar>` Web Component、独立 JSON 配置和返回独立 SVG 的接口。无需依赖的本地演示服务器，便于后续加入 React、Vue、移动应用和新部件。
+```bash
+npm test                  # 运行测试
+npm run public-assets     # 重新生成 30 头像展示墙
+```
 
-## 接入其他网页与软件
-
-最简单的方式是把工作台部署到你的网站，再用 iframe 嵌入。常见框架和软件也可以直接调用同一生成函数：
+## 调用与嵌入
 
 ```js
 import { renderAvatar } from './src/avatar.js';
 import { presets } from './src/catalog.js';
 
-const config = structuredClone(presets[0].config);
-config.colors.hair = '#ca88dc';
-const svg = renderAvatar(config); // 自包含的完整 SVG 字符串
+const character = structuredClone(
+  presets.find(item => item.id === 'catgirl').config,
+);
+character.colors.hair = '#ca88dc';
+const svg = renderAvatar(character);
 ```
 
-集成代码已提供通用 `<huimian-avatar>` Web Component，同样可用于 React、Vue、Svelte、Angular、桌面端 WebView 及游戏项目。配置支持直接序列化成 JSON，便于存入应用自己的数据库。
+已有网页也可以直接放入：
 
-可直接转给其他开发者的示例、尺寸建议与跨框架接入说明，见 [接入指南](docs/embedding.md)。产品与互动设计、部件对齐规范和经过核验的开源参考，可分别参阅 [产品设计](design/product.md)、[合成规范](design/composition.md) 和 [参考项目](design/references.md)。
-
-## 测试
-
-```bash
-npm test
+```html
+<huimian-avatar id="profile" size="96px"></huimian-avatar>
+<script type="module">
+  import { defineHuimianAvatar } from './src/embed.js';
+  import { presets } from './src/catalog.js';
+  defineHuimianAvatar();
+  document.querySelector('#profile').config = structuredClone(presets[0].config);
+</script>
 ```
 
-## 许可与素材
+完整的 iframe、Web Component、React/Vue/Svelte 和随机约束示例见 [接入指南](docs/embedding.md)。
 
-工作台的头像使用原创矢量部件，可在本地实时组合和导出。按说明添加新部件和记录素材来源。 [对齐和遮挡规范](design/composition.md)
+## 项目结构
+
+```text
+src/       渲染器、目录、标签、向量、随机生成和 Web Component
+design/    工作台界面、产品说明和合成规范
+test/      Node 原生测试
+docs/      接入指南、项目报告和公开展示资产
+scripts/   本地服务器与公开资产生成器
+```
+
+深入了解设计取舍和扩展方法：[项目报告](docs/project-report.md) · [合成规范](design/composition.md) · [贡献指南](CONTRIBUTING.md)
+
+## 隐私与许可
+
+本仓库不包含个人路径、聊天截图、浏览器草稿、访问令牌或用户提供的参考图。请继续遵循 [安全与隐私说明](SECURITY.md)。项目以 [MIT License](LICENSE) 发布。

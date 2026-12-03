@@ -1,7 +1,40 @@
 import { jewel, line, mix, path, ref, star } from './paint.js';
+import { renderCelestialBack, renderCelestialFront, renderVisorBack, specialtyHat } from './accessories.js';
+import { headwearClearance } from './hair.js';
+
+const furEars = {
+  cat: {
+    x: 98, y: 140, jewelAt: [133, 102],
+    shell: 'M-12 37C-42 23-58-34-46-93-21-83 22-38 34-1q-2 23-20 33l-8-3Z',
+    inside: 'M-16 20c-18-14-31-54-26-96 27 16 54 46 61 74Q5 17-16 20Z',
+    tuft: 'M-38-48q8 24 24 32l1-13L2-3l11-6-4 18-10 12-17 1Q-32 4-38-48Z',
+    shine: 'M-46-83q-6 48 14 82m-5-69q28 17 45 49',
+  },
+  wolf: {
+    x: 99, y: 150, jewelAt: [137, 100],
+    shell: 'M-20 29C-47 16-65-34-56-112c14 10 51 35 76 77l21 39-12 19-19 2-9 12-6-12Z',
+    inside: 'M-22 13q-29-24-30-103Q-5-52 17 5 1 17-22 13Z',
+    tuft: 'M-48-61l14 30 4-18 17 33 5-15L2-7l13-8-2 18 15-1-13 18-16 8-15-17-1 8Q-42 0-48-61Z',
+    shine: 'M-55-104q-2 43 12 71m-1-58q28 23 48 56',
+  },
+  rabbit: {
+    x: 70, y: 137, jewelAt: [78, 99],
+    shell: 'M-12 27C-43 13-65-49-56-100c4-26 20-30 32-14C-3-86 12-36 17 1q-2 23-29 26Z',
+    inside: 'M-14 12q-36-34-37-103c1-21 9-27 18-13 25 37 34 74 40 101Q3 9-14 12Z',
+    tuft: 'M-43-67q12 37 19 43l-1-17 14 29 13-9 4 25-16 7-13-10Z',
+    shine: 'M-50-112q-14 23 7 82m4-52q11 15 17 41',
+  },
+  bear: {
+    x: 94, y: 124, jewelAt: [122, 114],
+    shell: 'M-5 31c-35 5-59-15-57-45 3-30 23-41 48-37 30 3 45 26 40 47Q19 27-5 31Z',
+    inside: 'M-9 21c-25 0-40-13-38-33 2-18 17-27 32-24 19 4 30 21 24 36Q5 16-9 21Z',
+    tuft: 'M-41-22l13 17 4-8 7 18 13-6-4 14-13 6q-18-8-20-41Z',
+    shine: 'M-55-23q10-29 43-22m-28 25q9-15 25-12',
+  },
+};
 
 export function showTuckedEar(config) {
-  return config.hair === 'cascade' && config.ears === 'human' && !['hood', 'helmet'].includes(config.headwear);
+  return config.hair === 'cascade' && config.ears === 'human';
 }
 
 export function renderEar(config, paint, a, side) {
@@ -15,9 +48,34 @@ export function renderEar(config, paint, a, side) {
       path('M-36-42q14 15 18 34l2-16 13 26 7-8 7 22-10 12-18-9q-16-23-19-61Z', mix(hairLight, '#fcf2eb', .65)) +
       line('M-54-71q2 49 31 78m-15-61q27 18 42 46', hairLight, 1.5, .78) + '</g>';
   }
+  if (Object.hasOwn(furEars, ears)) {
+    const shape = furEars[ears];
+    const inner = mix(colors.hair, '#ce8295', .64);
+    return `<g data-layer="ear" data-choice="${ears}" transform="translate(${256 + side * shape.x} ${shape.y}) scale(${-side} 1)">` +
+      path(shape.shell, ref(ids.hair), ink, 2.45) +
+      path(shape.inside, inner, hairShade, 1.35) +
+      path(shape.tuft, mix(hairLight, '#fff3ec', .48)) +
+      line(shape.shine, hairLight, 1.6, .9) + '</g>';
+  }
+  if (ears === 'fin' || ears === 'servo') {
+    const transform = `translate(${side === -1 ? a.earX : 512 - a.earX} ${a.earY}) scale(${-side} 1)`;
+    const cool = mix(colors.accent, '#eefcf2', .67);
+    const art = ears === 'fin' ?
+      path('M7 12Q-15 37-41 12l-12-19-36-16 23-7-12-26 33 12 8-16q8 30 41 41Z', ref(ids.membrane), ink, 2.2) +
+      path('M0 4q-20 1-42-21l-34-8 25-2-17-20 25 9 7-13q5 24 36 39Z', mix(colors.skin, colors.accent, .5), 'none', 1, ' opacity=".64"') +
+      line('M-80-25q40 2 74 26m-66-49q34 24 63 42m-27-48q7 25 30 43m-33 14q8 16 24 19', cool, 1.65, .93) +
+      jewel(-34, 13, .39, colors.iris, ref(ids.metal), ink) :
+      path('M10-19l-15-12-28 5-14 19 5 31 21 14 23-8 9-13Z', ref(ids.skinMetal), ink, 2.45) +
+      path('M2-13l-12-10-19 4-11 13 4 26 16 12 16-7 7-14Z', ref(ids.cloth), ink, 1.7) +
+      '<ellipse cx="-18" cy="5" rx="14" ry="17" fill="' + ref(ids.skinMetal) + '" stroke="' + ink + '" stroke-width="1.45"/>' +
+      '<ellipse cx="-18" cy="5" rx="8.5" ry="12" fill="' + ref(ids.opal) + '" stroke="' + cool + '" stroke-width="1.45"/>' +
+      line('M-22 1q1-8 8-5m-8 16q5 3 7-2m-22-17 8-7m8 42 10-2m-33-24 2 13', cool, 1.65, .92) +
+      star(-18, 5, 5.4, colors.iris);
+    return `<g data-layer="ear" data-choice="${ears}" transform="${transform}">${art}</g>`;
+  }
   const isPointed = ears === 'point' || ears === 'long';
   const tucked = side === 1 && showTuckedEar(config);
-  const scale = ears === 'long' ? 1 : .72;
+  const scale = isPointed ? ears === 'long' ? 1 : .72 : tucked ? .92 : 1;
   const shell = isPointed
     ? 'M13-14C-15-19-38-45-93-68c10 13 18 36 35 57 11 16 37 28 58 30l13-7Z'
     : tucked
@@ -31,8 +89,8 @@ export function renderEar(config, paint, a, side) {
   const folds = isPointed ? 'M-76-48q38 31 63 34l13 8m-25 4q7 8 18 12'
     : tucked ? 'M-13-7q4-7 10-3m-7 19q-1-6 5-8' : 'M-20-13q5-7 13 0m-6 19q0-7 6-9m-11 13q5 9 11 11';
   const edgeLight = isPointed ? 'M-72-50q23 14 34 26' : tucked ? 'M-15 0q0 9 5 14' : 'M-21-2q0 9 6 16';
-  return `<g data-layer="ear" transform="translate(${side === -1 ? a.earX : 512 - a.earX} ${a.earY}) scale(${-side * (isPointed ? scale : 1)} ${isPointed ? scale : 1})">` +
-    path(shell, ref(ids.skin), ink, 2.45) +
+  return `<g data-layer="ear" transform="translate(${side === -1 ? a.earX : 512 - a.earX} ${a.earY}) scale(${-side * scale} ${scale})">` +
+    path(shell, ref(ids.skin), ink, tucked ? 1.8 : 2.25) +
     path(inside, shade, 'none', 1, ' opacity=".8"') +
     line(folds, skinLine, 1.6, .79) +
     line(edgeLight, mix(colors.skin, '#fff6e0', .72), 1.65, .85) + '</g>';
@@ -44,9 +102,11 @@ export function renderEarring(config, paint, a, side) {
   const { ids, ink, colors, gold, goldLight } = paint;
   const metal = ref(ids.metal);
   const tucked = side === 1 && showTuckedEar(config);
-  const earOffset = { long: 38, point: 25, human: tucked ? 8 : 13 };
-  const x = ears === 'fox' ? 256 + side * 128 : 256 + side * (256 - a.earX + earOffset[ears]);
-  const y = ears === 'fox' ? 109 : a.earY + (ears === 'human' ? tucked ? 18 : 21 : -3);
+  const earOffset = { long: 38, point: 25, human: tucked ? 8 : 13, fin: 22, servo: 21 };
+  const headJewel = ears === 'fox' ? [128, 109] : furEars[ears]?.jewelAt;
+  const x = 256 + side * (headJewel?.[0] ?? (256 - a.earX + earOffset[ears]));
+  const y = headJewel?.[1] ?? a.earY + (({ human: tucked ? 18 : 21, fin: 21, servo: 31 })[ears] ?? -3);
+  const nacre = mix(colors.iris, '#fff6e9', .9);
   const art = {
     stud: () => jewel(0, 0, .58, colors.iris, metal, ink),
     hoop: () => `<ellipse cy="13" rx="8.5" ry="12.5" fill="none" stroke="${ink}" stroke-width="4.7"/>` +
@@ -60,11 +120,22 @@ export function renderEarring(config, paint, a, side) {
       line('M0 2q7 9 0 16m-2 2-3 15m5-14 5 8', goldLight, .8) +
       jewel(0, 0, .42, colors.iris, metal, ink) + jewel(-4, 36, .39, colors.iris, metal, ink) +
       star(4, 33, 4, goldLight),
-    stardrop: () => jewel(0, 0, .5, colors.iris, metal, ink) +
-      line('M0 5v11m-3-5h6', gold, 1.6) + jewel(0, 22, .47, colors.iris, metal, ink) +
-      line('M0 27v5', gold, 1.6) +
-      path('M0 30l3 5 6 3-6 3-3 7-3-7-6-3 6-3Z', metal, ink, 1.2) +
-      star(0, 38, 4.5, '#fff3d6'),
+    stardrop: () => jewel(0, 0, .43, colors.iris, metal, ink) +
+      line('M0 4q-2 5 0 9m0-6q2 4 0 7', goldLight, 1.25) +
+      jewel(0, 17, .38, colors.iris, metal, ink) +
+      line('M0 21v7', gold, 1.35) +
+      path('M0 27q2 6 8 8-6 1-8 8-2-7-8-8 6-2 8-8Z', metal, ink, 1.1) +
+      star(0, 35, 3.65, '#fff3d6'),
+    pearl: () => jewel(0, 0, .41, colors.iris, metal, ink) +
+      line('M0 5q-3 6 0 13', goldLight, 1.6) +
+      path('M0 13c8 7 11 14 6 20-4 5-13 2-14-4-1-6 3-11 8-16Z', nacre, gold, 1.35) +
+      path('M-7 27q8 5 14-4c4 11-11 16-14 4Z', mix(nacre, colors.iris, .48), 'none', 1, ' opacity=".58"') +
+      line('M-3 25q0-5 3-7', '#fffcf8', 1.4),
+    talisman: () => line('M0 0v7m-3 23-5 18m8-16v19m4-22 5 17', gold, 1.8) +
+      jewel(0, 2, .38, colors.iris, metal, ink) +
+      path('M0 8l8 7-4 14-4 4-4-4-4-14Z', mix(colors.accent, colors.iris, .34), ink, 1.3) +
+      line('M0 11l5 5-2 10m-5-7h4m-4 22-2 7m8-7 2 5', goldLight, 1.05) +
+      jewel(0, 32, .27, colors.iris, metal, ink),
   };
   return `<g data-layer="earring" transform="translate(${x} ${y}) scale(${-side} 1)">${art[earrings]()}</g>`;
 }
@@ -96,16 +167,95 @@ export function renderBeard(config, paint, a) {
     (beard === 'goatee' ? line('M248 332q8-5 16 0', skinLine, 1.25) : moustache) + '</g>';
 }
 
-const hoodOpen = 'M256 71c-63 6-109 74-108 158-2 63 23 115 60 143l-42 22c-48-33-67-120-47-188C143 117 190 56 256 46c66 10 113 71 137 160 20 68 1 155-47 188l-42-22c37-28 62-80 60-143 1-84-45-152-108-158Z';
+const hoodOpening = 'M208 372C173 349 142 290 146 226c0-86 52-148 110-155 58 7 110 69 110 155 4 64-27 123-62 146';
 const wideHat = 'M63 171c-3-20 45-40 115-47 53-6 116-9 180-5 60 4 106 12 118 25 12 14-18 25-67 32-54 7-104 10-161 8-72-3-138 9-185-13Z';
+
+const pointedHoodEars = new Set(['cat', 'fox', 'wolf']);
+
+function furHoodDrape(config) {
+  const tail = config.hair === 'pony';
+  const tall = headwearClearance(config).tall;
+  const peak = tall ? 9 : 39;
+  const fall = tail ? 'C487 236 509 335 346 394' : 'C445 249 423 350 346 394';
+  const high = config.ears === 'rabbit';
+  // Matching cloth gussets follow the ears instead of cutting the tips off.
+  const pockets = high
+    ? `C76 126 106 110 112 63q5-51 28-57 28-6 48 53C207 28 232 ${peak} 256 ${peak}
+       C280 ${peak} 305 28 324 59q20-59 48-53 23 6 28 57C406 110 436 126 438 180`
+    : `C76 139 78 96 76 56l2-31q31 5 82 54C188 51 222 ${peak} 256 ${peak}
+       C290 ${peak} 324 51 352 79q51-49 82-54l2 31C434 96 436 139 438 180`;
+  return 'M166 394C89 350 67 249 74 180' + pockets + fall;
+}
+
+function hoodDrape(config) {
+  if (pointedHoodEars.has(config.ears) || config.ears === 'rabbit') return furHoodDrape(config);
+  const { tall, wide, ponytail } = headwearClearance(config);
+  const top = tall ? 9 : ponytail ? 19 : 39;
+  const left = wide ? 48 : config.hair === 'crop' ? 66 : tall ? 79 : 98;
+  const right = ponytail ? 479 : 512 - left;
+  const brow = wide ? 135 : 176;
+  return `M166 394C${left + 19} 368 ${left - 5} 262 ${left} 175
+    C${left + 4} ${top + 70} ${brow} ${top} 256 ${top}
+    C${ponytail ? 379 : 512 - brow} ${top} ${right - 4} ${top + 70} ${right} 175
+    C${right + (ponytail ? 38 : 5)} 264 ${right - 17} 359 346 394`;
+}
+
+function drawHood(config, paint) {
+  const { colors, clothShade, clothLight, ids, ink, gold, goldLight } = paint;
+  const drape = hoodDrape(config);
+  const lining = mix(colors.cloth, ink, .53);
+  const stitch = mix(colors.accent, clothLight, .36);
+  const gussets = config.ears === 'rabbit'
+    ? 'M132 24q-8 34-17 67m265-67q8 34 17 67'
+    : pointedHoodEars.has(config.ears) ? 'M90 39q26 15 53 44m279-44q-26 15-53 44' : '';
+  return path(drape + 'l-42-22C339 349 370 290 366 226c0-86-52-148-110-155-58 7-110 69-110 155-4 64 27 123 62 146Z',
+      ref(ids.cloth), ink, 2.3) +
+    line(drape, ref(ids.clothGlint), 1.55, .89) +
+    line(gussets, clothShade, 2, .82) +
+    path(gussets, 'none', clothLight, 1.35, ' transform="translate(0 -2)" stroke-dasharray="2 3" opacity=".9"') +
+    path('M256 50C192 58 135 122 128 220c-4 60 17 115 51 149-42-32-66-91-63-151 5-101 73-163 140-168Z',
+      ref(ids.clothGlint), 'none', 1, ' opacity=".52"') +
+    path('M166 388c-31-26-55-72-53-124 4 36 20 68 42 93l29 22Zm180 0c32-27 54-68 56-120-7 35-23 63-45 89l-29 22Z',
+      clothShade, 'none', 1, ' opacity=".65"') +
+    (config.hair === 'pony'
+      ? path('M373 99c68 34 100 129 99 205-17 41-51 70-99 81 71-38 94-140 0-286Z', clothShade, 'none', 1, ' opacity=".5"') : '') +
+    path('M160 153c19-48 52-82 96-88 44 6 77 40 96 88-24-39-57-67-96-72-36 6-76 34-96 72Z', lining) +
+    line(hoodOpening, gold, 3.15, .94) +
+    line(hoodOpening, goldLight, 1.45, .96) +
+    line('M155 138c22-45 59-74 101-80 42 6 79 35 101 80m-228 83q3-27 14-51m240 51q-3-27-14-51',
+      clothLight, 1.2, .8) +
+    path('M156 155c23-44 59-75 100-83 41 8 77 39 100 83M147 282q10 50 38 78m180-78q-10 50-38 78',
+      'none', stitch, 1.05, ' stroke-dasharray="1.6 3.8" opacity=".82"') +
+    jewel(256, 73, .64, colors.iris, ref(ids.metal), ink);
+}
+
+function drawHairpin(hair, paint) {
+  const { colors, ids, ink, gold, goldLight } = paint;
+  const metal = ref(ids.metal);
+  const stem = 'M-105 32Q-72 22 1-2';
+  const tassel = line('M0 5q8 13 3 25m1-23q14 12 13 28', gold, 1.5) +
+    jewel(3, 33, .42, colors.iris, metal, ink) + star(17, 37, 4.7, goldLight);
+  if (hair === 'bald') {
+    const chain = 'M162 143c40-29 102-38 183-8';
+    return line(chain, ink, 3.25) + line(chain, goldLight, 1.85) +
+      jewel(283, 121, .8, colors.iris, metal, ink) +
+      '<g transform="translate(283 121)">' + tassel + '</g>';
+  }
+  return `<g transform="translate(${hair === 'bun' ? '342 38' : '334 89'})">` +
+    line(stem, ink, 3.4) + line(stem, goldLight, 1.8) +
+    path('M-11 1q4-9 11-10 9 1 12 10-7-1-12 4Z', metal, gold, 1.15) +
+    jewel(0, 0, .93, colors.iris, metal, ink) + tassel + '</g>';
+}
 
 export function renderBackHat(config, paint) {
   const { headwear } = config;
   const { ids, ink, clothShade, clothLight } = paint;
+  if (headwear === 'halo' || headwear === 'aureole') return renderCelestialBack(config, paint);
+  if (headwear === 'astronaut') return renderVisorBack(config, paint);
   if (headwear === 'hood') {
     return '<g data-layer="hat-back">' +
-      path('M256 43c-75 10-127 75-150 171-18 77-21 151-50 240 65 7 326 7 400 0-29-89-32-163-50-240C383 118 331 53 256 43Z', clothShade, ink, 2.85) +
-      line('M120 275q-6 57-36 154m308-154q6 57 36 154', clothLight, 2, .69) + '</g>';
+      path(hoodDrape(config) + 'q46 19 79 60-89 26-169 26T87 454q35-40 79-60Z', clothShade, ink, 2.35) +
+      line('M139 401q-29 19-45 49m279-49q29 19 45 49', clothLight, 1.35, .48) + '</g>';
   }
   if (headwear === 'witch' || headwear === 'wizard') {
     return '<g data-layer="hat-back">' + path(wideHat, ref(ids.cloth), ink, 2.85) + '</g>';
@@ -114,36 +264,41 @@ export function renderBackHat(config, paint) {
 }
 
 export function renderHat(config, paint) {
-  const { headwear } = config;
-  if (headwear === 'none') return '';
+  const { headwear, hair } = config;
+  if (headwear === 'halo') return renderCelestialFront(config, paint);
+  if (headwear === 'none' || headwear === 'aureole') return '';
+  const newHat = specialtyHat(config, paint);
+  if (newHat) return '<g data-layer="hat" data-choice="' + headwear + '">' + newHat + '</g>';
   const { ids, ink, colors, clothShade, clothLight, gold, goldLight } = paint;
   const metal = ref(ids.metal);
   const fabric = ref(ids.cloth);
   const trim = ref(ids.trim);
+  const bare = hair === 'bald';
   const piece = {
-    hood: () =>
-      path(hoodOpen, fabric, ink, 2.7) +
-      line('M148 386q-65-94-14-219 50-106 122-112 72 6 122 112 51 125-14 219', clothLight, 2.1, .68) +
-      line('M207 367q-49-38-56-120C145 139 210 79 256 74c46 5 111 65 105 173q-7 82-56 120', goldLight, 2.35, .81) +
-      line('M142 190q21-57 49-79m179 79q-21-57-49-79', clothShade, 2) +
-      jewel(256, 74, .59, colors.iris, metal, ink),
+    hood: () => drawHood(config, paint),
     witch: () =>
-      path('M131 151q51-38 79-89 19-34 70-47 25-7 57-3-29 18-36 38-9 26 15 59l44 38q-90 25-229 4Z', fabric, ink, 2.85) +
-      path('M248 54q32-28 81-37-23 16-29 35-14-8-52 2Zm50 15q4 42 35 68l-45 5q-15-27 10-73Z', clothShade, 'none', 1, ' opacity=".69"') +
-      line('M181 127q49-38 65-65 22-34 73-47M284 89q16-12 25-11m-71-19 23-16', clothLight, 2.1, .88) +
-      path('M171 128q69 13 162-10l14 16q-88 31-202 15Z', clothShade, ink, 1.8) +
-      line('M169 133q78 15 168-8', goldLight, 1.8, .9) +
-      path('M63 171c-3-14 36-22 80-26 104 37 213-12 333-1-21 32-122 43-231 38-68-3-135 11-182-11Z', fabric, ink, 2.6) +
-      line('M81 172q51 12 113 4c60-7 117 2 171-5q65-7 92-20', clothLight, 2.2, .92) +
-      jewel(259, 139, 1.2, colors.iris, metal, ink) + star(220, 151, 6, goldLight) + star(300, 133, 6, goldLight),
+      path('M114 153c17-20 23-63 53-86 34-26 87-33 122-52 18-9 37-10 54-4-26 13-43 35-42 49 2 18 25 29 44 42 22 16 26 32 53 45-81 29-216 35-284 6Z',
+        fabric, ink, 2.4) +
+      path('M130 149c27-20 37-69 61-84 25-21 47-27 74-33-38 27-50 60-75 88-13 16-35 27-60 29Z', clothLight, 'none', 1, ' opacity=".28"') +
+      path('M292 43c-7 31 17 49 35 62 13 12 23 28 38 37-18 11-33 11-55 15-9-22-9-36-23-58-6-11-14-32 5-56Z', clothShade, 'none', 1, ' opacity=".66"') +
+      line('M152 139c42-17 48-51 84-78 23-20 52-37 80-44m-30 80q14-11 26-10m17 25 10 6',
+        clothLight, 1.75, .9) +
+      path('M149 119c62 17 133 17 195-8l21 24c-69 30-151 34-229 10Z', clothShade, ink, 1.7) +
+      path('M148 126c62 16 138 15 203-11m-207 23c72 17 153 11 215-12', 'none', goldLight, 1.2, ' opacity=".88"') +
+      path('M63 171c-3-14 36-24 80-26 90 28 229-12 333-1-21 32-122 43-231 38-68-3-135 11-182-11Z', fabric, ink, 2.2) +
+      path('M67 169c70 14 117-7 182 2 101 13 177-9 212-19-33 20-95 34-201 27-82-6-163 9-193-10Z', clothShade, 'none', 1, ' opacity=".43"') +
+      path('M80 168q56 11 112 3c62-8 115 6 180-3q49-6 84-18', 'none', clothLight, 1.45, ' stroke-dasharray="3 4" opacity=".88"') +
+      jewel(259, 142, 1.31, colors.iris, metal, ink) + star(220, 146, 5.1, goldLight) + star(302, 140, 5.7, goldLight),
     wizard: () =>
-      path('M113 154q55-30 96-72 33-35 52-58 24-26 55-14-30 17-27 40 4 11 26 38 31 37 57 56-99 38-259 10Z', fabric, ink, 2.95) +
-      path('M168 127q51-28 85-82l3 28q-13 24-45 44Z', clothShade, 'none', 1, ' opacity=".74"') +
-      line('M172 129q28-17 48-42m46-50q18-16 38-24m-35 43 16-4m-14 10 13-3', clothLight, 2.1, .8) +
-      path('M142 136q104 17 192-16l16 20q-108 36-218 14Z', clothShade, ink, 2) +
-      line('M197 145l15-9m-12 12 18-10m88-3 12-6m-6 9 13-8', goldLight, 1.6, .75) +
-      path('M63 171q27-24 95-25 62 24 137 6 98-34 181-8-17 26-97 35-61 8-124 1-113 17-192-9Z', fabric, ink, 2.85) +
-      line('M84 170q81 12 170 1 125 10 203-22', clothLight, 2.15, .78) + jewel(228, 149, .86, colors.iris, metal, ink),
+      path('M111 154c32-22 35-57 65-83 30-26 65-29 83-48 17-20 39-24 67-14-26 10-37 27-29 42 20 31 47 36 60 61q12 23 38 35c-81 30-205 35-284 7Z', fabric, ink, 2.35) +
+      path('M147 140c42-20 82-69 106-104-6 44-35 82-61 97Zm147-89q18 25 49 48l24 38q-41 5-54-21-9-22-19-65Z',
+        clothShade, 'none', 1, ' opacity=".61"') +
+      line('M161 127q32-25 61-55m37-35q18-16 42-23m-39 62 20-12m-17 18 15-8', clothLight, 1.55, .86) +
+      path('M138 130q104 27 209-15l15 22q-112 36-232 16Z', clothShade, ink, 1.7) +
+      path('M144 136q99 25 203-17', 'none', clothLight, 1.4, ' stroke-dasharray="3 3.8" opacity=".85"') +
+      line('M190 143l17-9m-15 13 19-10m94 1 14-9m-10 11 17-8', goldLight, 1.4, .82) +
+      path('M63 171q27-24 95-25 62 24 137 6 98-34 181-8-17 26-97 35-61 8-124 1-113 17-192-9Z', fabric, ink, 2.25) +
+      line('M86 171q83 14 170 .5 119 11 203-22', clothLight, 1.55, .88) + jewel(228, 149, .91, colors.iris, metal, ink),
     helmet: () =>
       path('M136 221C108 140 163 53 256 49c93 4 148 91 120 172l-18 45-14-17 4-44-14-31-38-26-40 29-40-29-38 26-14 31 4 44-14 17Z', fabric, ink, 3.05) +
       path('M138 169q17-84 100-106-25 19-38 58l-35 33-14 24Zm236 0q-17-84-100-106 25 19 38 58l35 33 14 24Z', trim, ink, 1.7) +
@@ -173,28 +328,32 @@ export function renderHat(config, paint) {
       path('M125 87q23 8 42 30-31-13-48-14m60 13q23-18 40-21-6 13-33 27', gold, 'none', 1, ' opacity=".65"') +
       line('M125 91q22 9 36 26m25 1q12-13 30-17m-59 31-13 25m32-21 5 25', goldLight, 1.45) +
       jewel(171, 123, .79, colors.iris, metal, ink),
-    pin: () =>
-      line('M216 80l153-46m-132 40 126-35', ink, 3.6) +
-      line('M216 80l153-46m-132 40 126-35', goldLight, 2.05) +
-      jewel(368, 36, .87, colors.iris, metal, ink) +
-      line('M366 44q8 13 3 25m1-23q14 12 13 28', gold, 1.55) + jewel(369, 72, .42, colors.iris, metal, ink) +
-      star(383, 76, 5.5, goldLight),
+    pin: () => drawHairpin(hair, paint),
     circlet: () =>
       line('M153 158q51-37 82-24l21 10 21-10q30-13 82 24M175 146q38 13 64 4m98-4q-38 13-64 4', ink, 4.8) +
       line('M153 158q51-37 82-24l21 10 21-10q30-13 82 24M175 146q38 13 64 4m98-4q-38 13-64 4', goldLight, 2.5) +
       jewel(256, 148, 1.07, colors.iris, metal, ink) + jewel(207, 144, .42, colors.iris, metal, ink) +
       jewel(305, 144, .42, colors.iris, metal, ink) + star(256, 168, 5.5, goldLight),
     beret: () =>
-      '<g transform="rotate(18 339 84)">' +
-      path('M251 87c-6-20 14-44 38-51 30-9 81-4 107 12 21 13 27 32 21 45-6 14-32 20-61 21l-86-6q-15-5-19-21Z', fabric, ink, 2.8) +
-      path('M251 85q32 13 79 14 56 2 87-14c2 14-13 24-32 31-43 14-112 2-130-13q-5-5-4-18Z', trim, ink, 2.05) +
-      line('M263 78c10-22 40-34 79-32 28 1 50 9 61 24m-146 31q59 26 145 6', goldLight, 1.95, .93) +
-      line('M271 80q62 17 130-5', clothLight, 1.4, .87).replace('/>', ' stroke-dasharray="4 5"/>') +
-      path('M360 105q-8-20-23-11-4 13 10 23l-10 19 11 20 12-28 15 12 19-8-25-15q17-18 9-25-15-3-18 13Z', trim, ink, 1.4) +
-      line('M345 101q5 10 11 13m10-3 9-12m-19 25-7 18m17-20 14 8', gold, 1.25, .87) +
-      jewel(361, 115, .88, colors.iris, metal, ink) + jewel(311, 70, 1.18, colors.iris, metal, ink) +
-      star(311, 70, 6, '#fff9e9') + star(339, 56, 5, goldLight) +
-      line('M375 139q7 15 4 24', gold, 1.5) + jewel(379, 166, .45, colors.iris, metal, ink) + '</g>',
+      '<g transform="rotate(18 338 80)">' +
+      path('M253 81c-3-21 16-42 43-51 28-10 64-10 93 0 21 7 35 24 35 40-1 22-32 40-71 44-32 3-66-3-84-11-12-6-17-11-16-22Z', fabric, ink, 2.2) +
+      path('M258 73c28 10 64 15 105 7 28-5 48-13 59-23l1 13c0 21-34 38-71 43-39 3-77-5-93-20Z', clothShade, 'none', 1, ' opacity=".48"') +
+      path('M253 81c25 13 56 17 90 15 32-2 61-11 80-25-1 19-19 34-46 42-41 12-97 5-118-12-5-5-7-11-6-20Z', ref(ids.satin), ink, 1.65) +
+      path('M257 90c21 15 59 23 97 19 29-3 51-13 64-25-6 12-22 23-42 28-43 12-100 4-117-12Z', mix(clothLight, '#e0d9ee', .7), 'none', 1, ' opacity=".62"') +
+      line('M264 71c17-31 85-47 128-30q16 7 22 17', clothLight, 1.55, .9) +
+      line('M266 75c34 12 94 11 135-8', goldLight, 1.1, .71).replace('/>', ' stroke-dasharray="4 5"/>') +
+      line('M258 91c34 19 105 25 151-5', gold, 1.05, .74) +
+      path('M320 47c-12 10-8 24 4 28 4 1 9 1 14-2-8 10-25 10-31-1-6-9 0-20 13-25Z', metal, ink, .8) +
+      star(328, 58, 7.1, goldLight) + star(346, 52, 2.6, goldLight) +
+      path('M368 108c9-13 19-15 26-9 2 9-7 15-17 18l15 11-12 2-4 11-11-20-11 32-7-10-10-1 17-24c-11-1-21-7-20-17 8-10 24-4 34 7Z',
+        ref(ids.satin), ink, 1.35) +
+      path('M339 100c5 8 15 11 24 13-8 3-17 2-23-3Zm34 13c8-3 13-7 18-12-.5 7-6 13-16 15Z', mix(clothLight, '#f5e6f7', .58), 'none', 1, ' opacity=".8"') +
+      line('M344 103q9 6 15 7m14 4q10-5 15-10m-29 20-8 16m20-15 6 8', gold, 1.08, .76) +
+      jewel(365, 114, .7, colors.iris, metal, ink) +
+      line('M376 138q5 11 3 19', gold, 1.1) + jewel(379, 161, .36, colors.iris, metal, ink) + '</g>',
   };
-  return '<g data-layer="hat">' + piece[headwear]() + '</g>';
+  const templeOffsets = { moon: '-13 8', bow: '13 5', plume: '-12 6', beret: '-17 26' };
+  const offset = bare && templeOffsets[headwear];
+  return '<g data-layer="hat" data-choice="' + headwear + '"' +
+    (offset ? ' transform="translate(' + offset + ')"' : '') + '>' + piece[headwear]() + '</g>';
 }
